@@ -1115,13 +1115,14 @@
        ========================================================================== */
     .toast-container {
       position: fixed;
-      top: max(12px, env(safe-area-inset-top));
+      top: auto;
+      bottom: max(92px, calc(env(safe-area-inset-bottom) + 86px));
       left: 50%;
       transform: translateX(-50%);
       z-index: 95;
       width: min(92vw, 400px);
       display: flex;
-      flex-direction: column;
+      flex-direction: column-reverse;
       gap: 7px;
       pointer-events: none;
     }
@@ -1155,12 +1156,12 @@
     .toast-desc { font-size: 11.5px; color: #CBD5E1; margin-top: 1px; }
 
     @keyframes toastIn {
-      from { opacity: 0; transform: translateY(-14px) scale(0.94); }
+      from { opacity: 0; transform: translateY(14px) scale(0.94); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes toastOut {
       from { opacity: 1; transform: translateY(0) scale(1); }
-      to   { opacity: 0; transform: translateY(-10px) scale(0.95); }
+      to   { opacity: 0; transform: translateY(10px) scale(0.95); }
     }
 
     /* ==========================================================================
@@ -1401,6 +1402,35 @@
       box-shadow: 0 4px 0 #78350F, 0 8px 18px rgba(255, 184, 0, 0.35);
     }
     .btn-gold:active { transform: translateY(2px); box-shadow: 0 2px 0 #78350F; }
+
+    .btn-share {
+      position: relative;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: 1.5px solid #93C5FD;
+      background: linear-gradient(180deg, #38BDF8 0%, #2563EB 56%, #1D4ED8 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      overflow: hidden;
+      text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 0 #1E3A8A, 0 8px 18px rgba(37, 99, 235, 0.45);
+      transition: transform 0.09s ease, box-shadow 0.09s ease;
+    }
+    .btn-share::before {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 5px;
+      right: 5px;
+      height: 44%;
+      border-radius: 10px 10px 16px 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.04) 100%);
+      pointer-events: none;
+    }
+    .btn-share:active { transform: translateY(2px); box-shadow: 0 2px 0 #1E3A8A, 0 4px 10px rgba(37, 99, 235, 0.4); }
 
     .btn-secondary {
       width: 100%;
@@ -2107,6 +2137,7 @@
 
         <div class="modal-actions">
           <button class="btn-gold" id="continueBtn" type="button" style="display:none">Продолжить смену</button>
+          <button class="btn-share" id="shareResultBtn" type="button">📤 Поделиться результатом</button>
           <button class="btn-primary" id="restartFromSummaryBtn" type="button">Новая смена</button>
         </div>
       </div>
@@ -2234,7 +2265,13 @@
           'Нормально идём, чётко в графике.',
           'Короб к коробу — и план в кармане.',
           'Не спеши, тут главное — с умом разложить.',
-          'Красиво ложится, аж глаз радуется.'
+          'Красиво ложится, аж глаз радуется.',
+          'Экспедиция скажет спасибо за такую укладку.',
+          'Порядок на участке — спокойствие в душе.',
+          'ТСД пискнул одобрительно, продолжаем!',
+          'Как по линейке! Хоть сейчас на фотоотчёт.',
+          'Склад дышит ровно, работаем в темпе.',
+          'Паллета к паллете — смена идёт как по маслу.'
         ],
         tile32: [
           'Опа, кейдж готов! Стяжку точно застегнул?',
@@ -2269,7 +2306,13 @@
         combo: [
           'Ого, вот это темп! С полной отдачей!',
           'Красиво разложил, как по нотам!',
-          'Да ты не оператор, ты гроссмейстер склада!'
+          'Да ты не оператор, ты гроссмейстер склада!',
+          'Экспедиция не успевает принимать — вот это скорость!',
+          'Серия огонь! Участок просто сияет!',
+          'Раз-два-три — и полсклада уже укомплектовано!',
+          'Кто тут включил турборежим на ТСД?',
+          'С таким ритмом план закроем раньше обеда!',
+          'Ювелирная работа! Коллеги уже завидуют.'
         ],
         swap: [
           'Рохля в деле — разруливаем затор!',
@@ -2808,6 +2851,7 @@
         let happyTimer = null;
         let bubbleTimer = null;
         let lastQuote = '';
+        const quoteDecks = {};
 
         function fallbackSVG(mood) {
           const eyeColor = mood === 'panic' ? '#E60012' : '#FFB800';
@@ -2848,15 +2892,29 @@
           bubbleText.textContent = text;
           bubble.classList.add('show');
           clearTimeout(bubbleTimer);
-          bubbleTimer = setTimeout(() => bubble.classList.remove('show'), duration);
+          bubbleTimer = setTimeout(() => {
+            bubble.classList.remove('show');
+          }, duration);
         }
 
-        /* Выбор случайной реплики из категории без повторения последней показанной */
+        /* Выбор реплики по механике колоды без повторов, пока не пройдут все фразы категории */
         function sayCategory(cat, duration = 2700) {
           const list = LYNX_QUOTES[cat];
           if (!list || list.length === 0) return;
-          const candidates = list.length > 1 ? list.filter(q => q !== lastQuote) : list;
-          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+
+          if (!quoteDecks[cat] || quoteDecks[cat].length === 0) {
+            const deck = [...list];
+            for (let i = deck.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            if (deck.length > 1 && deck[deck.length - 1] === lastQuote) {
+              [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
+            }
+            quoteDecks[cat] = deck;
+          }
+
+          const pick = quoteDecks[cat].pop();
           say(pick, duration);
         }
 
@@ -2929,6 +2987,7 @@
       let isSplashOpen = true;
       let nextTileId = 1;
       let movesSinceRegularQuote = 0;
+      let movesSinceComboQuote = 3;
 
       function loadAchievements() {
         try {
@@ -3530,6 +3589,7 @@
 
         state.movesCount += 1;
         state.movesUntilBerry -= 1;
+        movesSinceComboQuote += 1;
         if (state.doubleScoreMoves > 0) state.doubleScoreMoves -= 1;
 
         // Звуки и виброотклик
@@ -3578,8 +3638,13 @@
           LynxUI.triggerHappy('berry');
           movesSinceRegularQuote = 0;
         } else if (comboMult > 1 || mergeCount >= 2) {
-          LynxUI.triggerHappy('combo');
-          movesSinceRegularQuote = 0;
+          if (movesSinceComboQuote >= 3) {
+            LynxUI.triggerHappy('combo');
+            movesSinceComboQuote = 0;
+            movesSinceRegularQuote = 0;
+          } else {
+            LynxUI.triggerHappy(null);
+          }
         } else if (mergeCount > 0) {
           movesSinceRegularQuote++;
           if (movesSinceRegularQuote >= 4 + Math.floor(Math.random() * 2)) {
@@ -3808,6 +3873,47 @@
         LynxUI.sayCategory('combo', 2400);
       });
 
+      document.getElementById('shareResultBtn').addEventListener('click', () => {
+        AudioEngine.playClick();
+        vibrate(15);
+        const maxVal = getMaxTileVal();
+        const shareText =
+          `📦 Смена 2048: Магнит Логистика\n` +
+          `🏆 Мой счёт: ${state.score.toLocaleString('ru-RU')} (Рекорд: ${state.best.toLocaleString('ru-RU')})\n` +
+          `🚛 Макс. груз: ${maxVal}\n` +
+          `Попробуй побить мой рекорд! 👉 https://777element42176-stack.github.io/smena-2048/`;
+
+        const copyFallback = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = shareText;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('📤 Результат скопирован!', 'Вставь в рабочий чат и брось вызов коллегам!', '#38BDF8', '✅');
+          } catch (_) {
+            showToast('Не удалось скопировать', 'Сделай скриншот карточки для рабочего чата!', '#FFB800', '📸');
+          }
+        };
+
+        if (navigator.share) {
+          navigator.share({
+            title: 'Смена 2048: Магнит Логистика',
+            text: shareText
+          }).catch((err) => {
+            if (err && err.name !== 'AbortError') copyFallback();
+          });
+        } else {
+          copyFallback();
+        }
+      });
+
       document.getElementById('restartFromSummaryBtn').addEventListener('click', () => {
         AudioEngine.playClick();
         summaryModal.classList.remove('open');
@@ -3850,6 +3956,7 @@
         activeTool = null;
         swapFirstId = null;
         movesSinceRegularQuote = 0;
+        movesSinceComboQuote = 3;
         state = createFreshState();
         const t1 = spawnTile(false);
         const t2 = spawnTile(false);
