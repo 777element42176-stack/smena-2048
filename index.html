@@ -1,0 +1,4968 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Смена 2048: Магнит Логистика</title>
+  <style>
+    /* ==========================================================================
+       1. ПЕРЕМЕННЫЕ И БАЗОВАЯ ВЁРСТКА 9:16 (AAA 3D-СТИЛЬ, БЕЗ ПРОКРУТКИ)
+       ========================================================================== */
+    :root {
+      --bg-outer: #090B10;
+      --bg-dark: #161A23;
+      --brand-red: #E60012;
+      --brand-red-light: #FF3344;
+      --brand-red-dark: #8F000B;
+      --brand-gold: #FFB800;
+      --brand-gold-light: #FFE066;
+      --brand-gold-dark: #B37700;
+      --text-white: #FFFFFF;
+      --text-muted: #9BA6BD;
+      --gap: 8px;
+      --font-main: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-outer);
+      color: var(--text-white);
+      font-family: var(--font-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Вертикальный контейнер 9:16 на мобильных, центрированная консоль на ПК */
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      height: 100dvh;
+      padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+      background-color: #11151E;
+      isolation: isolate;
+    }
+
+    /* Сильно размытый и затемнённый атмосферный фон склада позади всего экрана */
+    .app-shell::before {
+      content: "";
+      position: absolute;
+      inset: -24px;
+      z-index: -2;
+      background-image: url("bg_warehouse.jpg");
+      background-size: cover;
+      background-position: center center;
+      filter: blur(13px) saturate(1.1) brightness(0.38);
+      transform: scale(1.06);
+    }
+
+    /* Тёмный градиентный оверлей с мягким красным/золотым атмосферным акцентом */
+    .app-shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(230, 0, 18, 0.22), transparent 46%),
+        radial-gradient(circle at 85% 92%, rgba(255, 184, 0, 0.14), transparent 50%),
+        linear-gradient(180deg, rgba(12, 15, 22, 0.72) 0%, rgba(14, 17, 25, 0.58) 45%, rgba(10, 12, 18, 0.86) 100%);
+      pointer-events: none;
+    }
+
+    @media (min-width: 500px) {
+      .app-shell {
+        max-height: 920px;
+        border-radius: 26px;
+        box-shadow:
+          0 28px 70px rgba(0, 0, 0, 0.85),
+          0 0 0 2px rgba(255, 255, 255, 0.1),
+          inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      }
+    }
+
+    /* ==========================================================================
+       2. ВЕРХНЯЯ ПАНЕЛЬ — МАССИВНЫЙ 3D-ДАШБОРД ТСД
+       ========================================================================== */
+    .tsd-header {
+      width: 100%;
+      background: linear-gradient(180deg, #2D3446 0%, #1C212E 58%, #151923 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-top-color: rgba(255, 255, 255, 0.28);
+      border-radius: 22px;
+      padding: 13px 12px 11px;
+      box-shadow:
+        0 6px 0 #0B0E14,
+        0 14px 28px rgba(0, 0, 0, 0.6),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      position: relative;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .tsd-top-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    /* Крупный портрет живой Рыси (+35%) в объёмной металлической оправе */
+    .lynx-wrap {
+      position: relative;
+      flex-shrink: 0;
+      width: clamp(92px, 24vw, 106px);
+      height: clamp(92px, 24vw, 106px);
+    }
+
+    .lynx-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, #414B62, #151923);
+      border: 4px solid var(--brand-gold);
+      box-shadow:
+        0 5px 0 #8A5B00,
+        0 8px 18px rgba(0, 0, 0, 0.65),
+        0 0 14px rgba(255, 184, 0, 0.3),
+        inset 0 2px 4px rgba(255, 255, 255, 0.35);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .lynx-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lynx-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Анимации Рыси */
+    .lynx-normal .lynx-frame {
+      animation: lynxBreathe 3.2s ease-in-out infinite;
+    }
+
+    .lynx-happy .lynx-frame {
+      border-color: #34D399;
+      box-shadow:
+        0 5px 0 #065F46,
+        0 0 22px rgba(52, 211, 153, 0.7),
+        inset 0 2px 5px rgba(255, 255, 255, 0.45);
+      animation: lynxHop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) 2;
+    }
+
+    .lynx-panic .lynx-frame {
+      border-color: var(--brand-red-light);
+      box-shadow:
+        0 5px 0 #7A000A,
+        0 0 22px rgba(230, 0, 18, 0.9),
+        inset 0 2px 5px rgba(255, 255, 255, 0.3);
+      animation: lynxPanic 0.34s ease-in-out infinite;
+    }
+
+    @keyframes lynxBreathe {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.035) translateY(-1.5px); }
+    }
+
+    @keyframes lynxHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-7px) scale(1.08, 0.94); }
+      65% { transform: translateY(1px) scale(0.95, 1.05); }
+    }
+
+    @keyframes lynxPanic {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-2px, 1px) rotate(-2deg); }
+      50% { transform: translate(2px, -1px) rotate(2deg); }
+      75% { transform: translate(-1.5px, -1px) rotate(-1.5deg); }
+    }
+
+    /* Правая часть дашборда: массивные табло и тактильные 3D-кнопки */
+    .tsd-controls-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .led-box {
+      background: linear-gradient(180deg, #0D1017 0%, #171C28 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-bottom-color: rgba(255, 255, 255, 0.22);
+      border-radius: 13px;
+      padding: 7px 6px 8px;
+      text-align: center;
+      position: relative;
+      box-shadow:
+        inset 0 3px 8px rgba(0, 0, 0, 0.85),
+        0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .led-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .led-value {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--text-white);
+      line-height: 1.15;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .led-box.best {
+      border-color: rgba(255, 184, 0, 0.35);
+    }
+
+    .led-box.best .led-value {
+      color: var(--brand-gold-light);
+      text-shadow: 0 0 12px rgba(255, 184, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .led-box.double-active {
+      border-color: #38BDF8;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8), 0 0 14px rgba(56, 189, 248, 0.55);
+    }
+
+    /* Кнопки верхней панели (Музыка, Звук, Ачивки, Правила, Новая смена) — 3D глянец */
+    .header-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-3d {
+      position: relative;
+      border: none;
+      border-radius: 11px;
+      cursor: pointer;
+      font-family: var(--font-main);
+      font-weight: 800;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      overflow: hidden;
+      transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.15s ease;
+    }
+
+    /* Глянцевый верхний блик на всех 3D-кнопках */
+    .btn-3d::before {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      right: 3px;
+      height: 44%;
+      border-radius: 9px 9px 14px 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.04) 100%);
+      pointer-events: none;
+    }
+
+    .btn-hdr-icon {
+      width: clamp(27px, 7.4vw, 31px);
+      min-width: clamp(27px, 7.4vw, 31px);
+      height: 35px;
+      padding: 0;
+      font-size: 13.5px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #3E475D 0%, #272D3D 100%);
+      box-shadow:
+        0 3px 0 #11141C,
+        0 5px 10px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-hdr-icon:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #11141C, 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn-hdr-icon.muted {
+      background: linear-gradient(180deg, #272B36 0%, #191C24 100%);
+      color: #6B7280;
+      filter: grayscale(0.75);
+    }
+
+    .btn-hdr-icon.music-on {
+      background: linear-gradient(180deg, #0284C7 0%, #0369A1 100%);
+      box-shadow: 0 3px 0 #0C4A6E, 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-new-shift {
+      flex: 1;
+      min-width: 0;
+      height: 35px;
+      padding: 0 5px;
+      font-size: 10.5px;
+      letter-spacing: 0;
+      white-space: nowrap;
+      background: linear-gradient(180deg, #FF2A3B 0%, var(--brand-red) 55%, #C40010 100%);
+      box-shadow:
+        0 3px 0 var(--brand-red-dark),
+        0 5px 14px rgba(230, 0, 18, 0.45);
+    }
+
+    .btn-new-shift:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--brand-red-dark), 0 2px 6px rgba(230, 0, 18, 0.4);
+    }
+
+    /* Плашка девиза (всегда видна, никогда не перекрывается облачком Рыси) */
+    .motto-bar {
+      margin-top: 10px;
+      background: linear-gradient(180deg, #10131B 0%, #171B26 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 11px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #E2E8F0;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .values-star {
+      flex-shrink: 0;
+      display: block;
+      transition: filter 0.25s ease, transform 0.25s ease;
+    }
+
+    .combo-tag {
+      display: none;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--brand-gold-light), var(--brand-gold));
+      color: #161920;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 0 10px rgba(255, 184, 0, 0.6);
+    }
+
+    .motto-bar.combo-hot {
+      border-color: rgba(230, 0, 18, 0.7);
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.65),
+        0 0 16px rgba(230, 0, 18, 0.4);
+    }
+
+    .motto-bar.combo-hot .values-star {
+      filter: drop-shadow(0 0 8px rgba(230, 0, 18, 0.95));
+      animation: starSpin 2.4s linear infinite;
+    }
+
+    .motto-bar.combo-hot .combo-tag {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    @keyframes starSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* Облачко реплик Рыси привязано к нижней грани шапки с хвостиком вверх */
+    .lynx-bubble {
+      position: absolute;
+      top: calc(100% + 7px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px) scale(0.94);
+      z-index: 45;
+      width: max-content;
+      max-width: 94%;
+      background: linear-gradient(180deg, #FFFFFF 0%, #EEF2F9 100%);
+      color: #141822;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.28;
+      padding: 7px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--brand-gold);
+      box-shadow:
+        0 4px 0 #9E7200,
+        0 10px 24px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .lynx-bubble::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 54px;
+      width: 12px;
+      height: 12px;
+      background: #FFFFFF;
+      border-top: 2px solid var(--brand-gold);
+      border-left: 2px solid var(--brand-gold);
+      transform: rotate(45deg);
+    }
+
+    .lynx-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* ==========================================================================
+       3. ПЛАН СМЕНЫ И СТАТУСЫ РЕЖИМОВ
+       ========================================================================== */
+    .sub-hud {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+      z-index: 25;
+      position: relative;
+    }
+
+    .mission-bar {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(28, 34, 48, 0.92), rgba(18, 22, 31, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: hidden;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .mission-progress-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(255, 184, 0, 0.2), rgba(230, 0, 18, 0.28));
+      transition: width 0.28s ease;
+      pointer-events: none;
+    }
+
+    .mission-text {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #F1F5F9;
+      min-width: 0;
+    }
+
+    .mission-badge {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--brand-gold-light);
+      background: rgba(10, 13, 20, 0.72);
+      border: 1px solid rgba(255, 184, 0, 0.35);
+      border-radius: 999px;
+      padding: 2px 8px;
+      flex-shrink: 0;
+    }
+
+    .status-overlays {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-height: 0;
+    }
+
+    .mode-pill,
+    .buff-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .mode-pill.active {
+      display: inline-flex;
+      background: linear-gradient(180deg, #F59E0B, #B45309);
+      border: 1px solid #FEF08A;
+    }
+
+    .mode-pill.press-mode {
+      background: linear-gradient(180deg, #FF2A3B, #B8000F);
+      border-color: #FCA5A5;
+    }
+
+    .buff-pill.active {
+      display: inline-flex;
+      background: linear-gradient(180deg, #0284C7, #0369A1);
+      border: 1px solid #7DD3FC;
+    }
+
+    /* ==========================================================================
+       4. ИГРОВОЕ ПОЛЕ 4×4 — СОЛИДНАЯ МЕТАЛЛИЧЕСКАЯ 3D-РАМА (95% ШИРИНЫ)
+       ========================================================================== */
+    .board-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 15;
+      min-height: 0;
+    }
+
+    /* Солидная металлическая 3D-рама тёмного графита */
+    .board-frame {
+      width: min(95vw, 436px, calc(100dvh - 304px));
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 9px;
+      border-radius: 22px;
+      background:
+        linear-gradient(145deg, #3A4254 0%, #242A37 38%, #171B24 100%);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-top-color: rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 8px 0 #0A0C12,
+        0 20px 44px rgba(0, 0, 0, 0.78),
+        0 0 28px rgba(230, 0, 18, 0.14),
+        inset 0 2px 3px rgba(255, 255, 255, 0.2),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.65);
+      position: relative;
+      touch-action: none;
+    }
+
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+      border-radius: 20px;
+    }
+
+    .lynx-bubble::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 54px;
+      width: 12px;
+      height: 12px;
+      background: #FFFFFF;
+      border-top: 2px solid var(--brand-gold);
+      border-left: 2px solid var(--brand-gold);
+      transform: rotate(45deg);
+    }
+
+    .lynx-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* Солидная металлическая 3D-рама тёмного графита */
+    .board-frame {
+      width: min(95vw, 436px, calc(100dvh - 304px));
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 9px;
+      border-radius: 22px;
+      background:
+        linear-gradient(145deg, #3A4254 0%, #242A37 38%, #171B24 100%);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-top-color: rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 8px 0 #0A0C12,
+        0 20px 44px rgba(0, 0, 0, 0.78),
+        0 0 28px rgba(230, 0, 18, 0.14),
+        inset 0 2px 3px rgba(255, 255, 255, 0.2),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.65);
+      position: relative;
+      touch-action: none;
+    }
+
+    /* Индустриальные металлические вставки-заклёпки по углам рамы */
+    .frame-rivet {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 32%, #CBD5E1, #475569 60%, #0F172A);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .rivet-tl { top: 4px; left: 4px; }
+    .rivet-tr { top: 4px; right: 4px; }
+    .rivet-bl { bottom: 4px; left: 4px; }
+    .rivet-br { bottom: 4px; right: 4px; }
+
+    /* Тонкая индустриальная подсветка-полоса сверху и снизу рамы */
+    .board-frame::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 26%;
+      right: 26%;
+      height: 3px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent, var(--brand-gold), var(--brand-red-light), var(--brand-gold), transparent);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    /* Внутренняя поверхность сетки с глубокими 3D-ячейками */
+    .board-surface {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      padding: var(--gap);
+      position: relative;
+      background: linear-gradient(180deg, #10141D 0%, #171C28 100%);
+      border: 1.5px solid rgba(0, 0, 0, 0.75);
+      box-shadow:
+        inset 0 6px 18px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .grid-bg {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: var(--gap);
+    }
+
+    .grid-cell {
+      background: linear-gradient(180deg, #090C12 0%, #111622 100%);
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow:
+        inset 0 4px 10px rgba(0, 0, 0, 0.85),
+        0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .tiles-layer,
+    .float-fx-layer {
+      position: absolute;
+      inset: var(--gap);
+      pointer-events: none;
+    }
+
+    .float-fx-layer {
+      z-index: 35;
+    }
+
+    /* Анимированная подсказка-свайп для новичков поверх центра поля */
+    .swipe-hint-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 38;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.94);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .swipe-hint-overlay.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .swipe-hint-card {
+      background: rgba(14, 18, 28, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 184, 0, 0.55);
+      border-radius: 18px;
+      padding: 14px 16px 12px;
+      max-width: 248px;
+      text-align: center;
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.65),
+        0 0 20px rgba(255, 184, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .swipe-hand-stage {
+      position: relative;
+      width: 82px;
+      height: 60px;
+      margin: 0 auto 6px;
+    }
+
+    .swipe-arrow-right,
+    .swipe-arrow-down {
+      position: absolute;
+      color: var(--brand-gold-light);
+      font-size: 16px;
+      font-weight: 900;
+      text-shadow: 0 0 10px rgba(255, 184, 0, 0.75);
+      opacity: 0.35;
+    }
+
+    .swipe-arrow-right {
+      top: 12px;
+      right: 4px;
+      animation: swipeArrowRight 2.6s ease-in-out infinite;
+    }
+
+    .swipe-arrow-down {
+      bottom: 0;
+      left: 22px;
+      animation: swipeArrowDown 2.6s ease-in-out infinite;
+    }
+
+    .swipe-hand-icon {
+      position: absolute;
+      top: 8px;
+      left: 16px;
+      width: 34px;
+      height: 34px;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.75));
+      animation: swipeHandGesture 2.6s ease-in-out infinite;
+    }
+
+    .swipe-hint-text {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.32;
+      color: #F8FAFC;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+
+    @keyframes swipeHandGesture {
+      0%   { opacity: 0; transform: translate(0, 0) scale(0.9); }
+      10%  { opacity: 1; transform: translate(0, 0) scale(1); }
+      38%  { opacity: 1; transform: translate(30px, 0) scale(0.95); }
+      46%  { opacity: 0; transform: translate(34px, 0) scale(0.9); }
+      52%  { opacity: 0; transform: translate(0, 0) scale(0.9); }
+      60%  { opacity: 1; transform: translate(0, 0) scale(1); }
+      88%  { opacity: 1; transform: translate(0, 22px) scale(0.95); }
+      96%  { opacity: 0; transform: translate(0, 26px) scale(0.9); }
+      100% { opacity: 0; transform: translate(0, 0) scale(0.9); }
+    }
+
+    @keyframes swipeArrowRight {
+      0%, 12%, 48%, 100% { opacity: 0.22; transform: translateX(0); }
+      28%, 40%           { opacity: 1; transform: translateX(4px); }
+    }
+
+    @keyframes swipeArrowDown {
+      0%, 58%, 98%, 100% { opacity: 0.22; transform: translateY(0); }
+      74%, 88%           { opacity: 1; transform: translateY(4px); }
+    }
+
+    /* Вылетающие вверх полупрозрачные цифры очков над местом слияния (1.65s с зависанием) */
+    .merge-float-text {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 19px;
+      color: #FFFFFF;
+      text-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.9),
+        0 0 12px rgba(255, 184, 0, 0.8);
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      pointer-events: none;
+      animation: mergeFloatUp 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .merge-float-text.combo {
+      font-size: 17px;
+      color: var(--brand-gold-light);
+      text-shadow:
+        0 2px 0 #7C2D12,
+        0 0 16px rgba(255, 184, 0, 0.95);
+    }
+
+    .merge-float-text.berry {
+      font-family: var(--font-main);
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      color: #E0F2FE;
+      text-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.92),
+        0 0 16px rgba(56, 189, 248, 0.95);
+    }
+
+    @keyframes mergeFloatUp {
+      0%   { opacity: 0; transform: translate(-50%, 0%) scale(0.75); }
+      18%  { opacity: 0.98; transform: translate(-50%, -72%) scale(1.12); }
+      26%  { opacity: 0.96; transform: translate(-50%, -84%) scale(1); }
+      62%  { opacity: 0.96; transform: translate(-50%, -92%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -150%) scale(0.95); }
+    }
+
+    /* Плитки груза — крупные, сочные, объёмные 3D-блоки */
+    .tile {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc((100% - 3 * var(--gap)) / 4);
+      height: calc((100% - 3 * var(--gap)) / 4);
+      transform: translate3d(
+        calc(var(--c) * (100% + var(--gap))),
+        calc(var(--r) * (100% + var(--gap))),
+        0
+      );
+      transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 10;
+      pointer-events: auto;
+    }
+
+    .tile.merging-ghost { z-index: 5; pointer-events: none; }
+    .tile.is-merged { z-index: 14; }
+
+    .tile-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 11px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--tile-bg, #374151);
+      border: 2px solid var(--tile-border, rgba(255, 255, 255, 0.3));
+      box-shadow:
+        0 4px 0 var(--tile-depth, #111827),
+        0 6px 12px rgba(0, 0, 0, 0.52),
+        0 0 12px var(--tile-glow, transparent),
+        inset 0 2px 2px rgba(255, 255, 255, 0.32);
+      overflow: hidden;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+    }
+
+    /* Мягкий глянцевый блик сверху плитки */
+    .tile-inner::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 36%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .tile.is-new .tile-inner {
+      animation: tileSpawn 185ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    .tile.is-merged .tile-inner {
+      animation: tileSquashStretch 275ms cubic-bezier(0.22, 1.35, 0.36, 1) both;
+    }
+
+    @keyframes tileSpawn {
+      0% { transform: scale(0.35); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes tileSquashStretch {
+      0%   { transform: scale(0.84, 1.14); }
+      35%  { transform: scale(1.16, 0.86); }
+      65%  { transform: scale(0.95, 1.05); }
+      100% { transform: scale(1, 1); }
+    }
+
+    .tile-sprite {
+      width: 84%;
+      height: 84%;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.48));
+      pointer-events: none;
+      position: relative;
+      z-index: 2;
+    }
+
+    .tile-fallback {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: clamp(20px, 5.5vw, 30px);
+      color: #FFFFFF;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .tile-inner.img-failed .tile-sprite,
+    .tile-inner.img-failed .tile-num { display: none; }
+    .tile-inner.img-failed .tile-fallback { display: flex; }
+
+    .tile-num {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      z-index: 3;
+      font-family: var(--font-mono);
+      font-size: clamp(12px, 3.1vw, 15.5px);
+      font-weight: 900;
+      line-height: 1;
+      color: #FFFFFF;
+      padding: 2px 6px;
+      border-radius: 7px;
+      background: rgba(10, 13, 20, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+    }
+
+    /* Цветовые подложки, 3D-грань и свечение по номиналам */
+    .tile-v-2    { --tile-bg: linear-gradient(150deg, #525E70, #374151); --tile-border: #9CA3AF; --tile-depth: #1F2937; --tile-glow: rgba(156, 163, 175, 0.14); }
+    .tile-v-4    { --tile-bg: linear-gradient(150deg, #6B533E, #463526); --tile-border: #D4A373; --tile-depth: #2B1F15; --tile-glow: rgba(212, 163, 115, 0.2); }
+    .tile-v-8    { --tile-bg: linear-gradient(150deg, #A35418, #6B340D); --tile-border: #F59E0B; --tile-depth: #451F06; --tile-glow: rgba(245, 158, 11, 0.28); }
+    .tile-v-16   { --tile-bg: linear-gradient(150deg, #C2411F, #7E240D); --tile-border: #FB7185; --tile-depth: #4D1206; --tile-glow: rgba(251, 113, 133, 0.3); }
+    .tile-v-32   { --tile-bg: linear-gradient(150deg, #DC1E28, #8A1118); --tile-border: #FCA5A5; --tile-depth: #54070B; --tile-glow: rgba(230, 0, 18, 0.42); }
+    .tile-v-64   { --tile-bg: linear-gradient(150deg, #0E85A5, #14536B); --tile-border: #38BDF8; --tile-depth: #0A3242; --tile-glow: rgba(56, 189, 248, 0.45); }
+    .tile-v-128  { --tile-bg: linear-gradient(150deg, #2563EB, #1E3A8A); --tile-border: #93C5FD; --tile-depth: #12245C; --tile-glow: rgba(96, 165, 250, 0.5); }
+    .tile-v-256  { --tile-bg: linear-gradient(150deg, #7C3AED, #4C1D95); --tile-border: #D8B4FE; --tile-depth: #2E1065; --tile-glow: rgba(192, 132, 252, 0.52); }
+    .tile-v-512  { --tile-bg: linear-gradient(150deg, #DB2777, #831843); --tile-border: #F9A8D4; --tile-depth: #500724; --tile-glow: rgba(244, 114, 182, 0.55); }
+    .tile-v-1024 { --tile-bg: linear-gradient(150deg, #059669, #064E3B); --tile-border: #6EE7B7; --tile-depth: #022C22; --tile-glow: rgba(52, 211, 153, 0.58); }
+    .tile-v-2048 { --tile-bg: linear-gradient(150deg, #F59E0B, #B45309); --tile-border: #FEF08A; --tile-depth: #78350F; --tile-glow: rgba(255, 184, 0, 0.8); }
+    .tile-v-super{ --tile-bg: linear-gradient(150deg, #E60012, #7F000A); --tile-border: #FFE066; --tile-depth: #4A0006; --tile-glow: rgba(255, 184, 0, 0.85); }
+
+    /* Подсветка выбора для Рохли и Пресса */
+    .tile.selectable { cursor: pointer; }
+    .tile.swap-selected .tile-inner {
+      border-color: #FFB800;
+      box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.9), 0 0 22px rgba(255, 184, 0, 0.75);
+      transform: scale(1.04);
+    }
+    .tile.swap-neighbor .tile-inner {
+      border-color: #4ADE80;
+      box-shadow: 0 0 0 2.5px rgba(74, 222, 128, 0.85);
+      animation: softPulse 0.9s ease-in-out infinite;
+    }
+    .tile.press-target .tile-inner {
+      border-color: var(--brand-red-light);
+      box-shadow: 0 0 0 2.5px rgba(255, 51, 68, 0.92), 0 0 18px rgba(230, 0, 18, 0.65);
+      animation: softPulse 0.85s ease-in-out infinite;
+    }
+    .tile.dimmed .tile-inner { filter: brightness(0.46) saturate(0.5); }
+
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.03); }
+    }
+
+    /* Объёмная глянцевая 3D-иконка Ягоды (SVG с бликом и листиком) на плитке */
+    .berry-badge {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      pointer-events: none;
+      animation: berryGlow 1.5s ease-in-out infinite;
+    }
+
+    .berry-badge svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 7px var(--berry-glow, rgba(255, 255, 255, 0.6)));
+    }
+
+    .berry-badge.blue   { --berry-glow: rgba(56, 189, 248, 0.9); }
+    .berry-badge.green  { --berry-glow: rgba(74, 222, 128, 0.9); }
+    .berry-badge.pink   { --berry-glow: rgba(244, 114, 182, 0.9); }
+    .berry-badge.yellow { --berry-glow: rgba(250, 204, 21, 0.9); }
+
+    @keyframes berryGlow {
+      0%, 100% { transform: scale(1) rotate(-3deg); }
+      50%      { transform: scale(1.16) rotate(4deg); }
+    }
+
+    .berry-badge svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    @keyframes berryGlow {
+      0%, 100% { transform: scale(1) translateY(0); filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65)); }
+      50%      { transform: scale(1.16) translateY(-1px); filter: drop-shadow(0 4px 10px rgba(255, 255, 255, 0.55)); }
+    }
+
+    /* ==========================================================================
+       5. НИЖНЯЯ ПАНЕЛЬ — 3 КРУПНЫЕ, ШИРОКИЕ 3D-КНОПКИ (РОХЛЯ, ПРЕСС, ЯГОДЫ)
+       ========================================================================== */
+    .tools-dock {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+      padding-bottom: 4px;
+    }
+
+    .tool-btn {
+      position: relative;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 10px 6px 9px;
+      color: var(--text-white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.15s ease, opacity 0.2s ease;
+    }
+
+    /* Верхний глянцевый блик */
+    .tool-btn::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 5px;
+      right: 5px;
+      height: 44%;
+      border-radius: 12px 12px 18px 18px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.03) 100%);
+      pointer-events: none;
+    }
+
+    .tool-btn:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.4); }
+
+    /* Индивидуальные цвета и мягкое свечение 3 кнопок */
+    .tool-btn.btn-swap {
+      background: linear-gradient(180deg, #F59E0B 0%, #D97706 60%, #B45309 100%);
+      border-color: #FDE68A;
+      box-shadow: 0 5px 0 #78350F, 0 10px 20px rgba(245, 158, 11, 0.35);
+    }
+    .tool-btn.btn-swap:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #78350F, 0 4px 10px rgba(245, 158, 11, 0.3);
+    }
+
+    .tool-btn.btn-press {
+      background: linear-gradient(180deg, #FF2A3B 0%, var(--brand-red) 58%, #B8000F 100%);
+      border-color: #FCA5A5;
+      box-shadow: 0 5px 0 #6B0008, 0 10px 20px rgba(230, 0, 18, 0.4);
+    }
+    .tool-btn.btn-press:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #6B0008, 0 4px 10px rgba(230, 0, 18, 0.35);
+    }
+
+    .tool-btn.btn-berries {
+      background: linear-gradient(180deg, #2563EB 0%, #1D4ED8 58%, #1E40AF 100%);
+      border-color: #93C5FD;
+      box-shadow: 0 5px 0 #172554, 0 10px 20px rgba(37, 99, 235, 0.4);
+    }
+    .tool-btn.btn-berries:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #172554, 0 4px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    .tool-btn.active {
+      box-shadow: 0 5px 0 #78350F, 0 0 24px rgba(255, 224, 102, 0.9), 0 0 0 2.5px #FFFFFF;
+    }
+
+    .tool-btn.press-active {
+      box-shadow: 0 5px 0 #6B0008, 0 0 24px rgba(255, 77, 94, 0.95), 0 0 0 2.5px #FFFFFF;
+    }
+
+    .tool-icon {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+    }
+
+    .tool-name {
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+      text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.65);
+      position: relative;
+      z-index: 2;
+    }
+
+    .tool-badge {
+      position: absolute;
+      top: -7px;
+      right: -4px;
+      z-index: 4;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FF3344 0%, var(--brand-red) 100%);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #161A23;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .tool-badge.zero { background: #4B5563; color: #D1D5DB; }
+
+    /* ==========================================================================
+       6. ВСПЛЫВАЮЩИЕ ПЛАШКИ (ЯГОДЫ, АЧИВКИ, ПЛАН СМЕНЫ)
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      top: auto;
+      bottom: max(92px, calc(env(safe-area-inset-bottom) + 86px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      width: min(92vw, 400px);
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 7px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: linear-gradient(180deg, rgba(31, 37, 51, 0.98), rgba(18, 22, 31, 0.98));
+      border: 2px solid var(--brand-gold);
+      border-radius: 14px;
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45), 0 14px 28px rgba(0, 0, 0, 0.7);
+      animation: toastIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .toast.out { animation: toastOut 0.24s ease-in forwards; }
+
+    .toast-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+
+    .toast-title { font-size: 13px; font-weight: 800; color: #FFFFFF; }
+    .toast-desc { font-size: 11.5px; color: #CBD5E1; margin-top: 1px; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.94); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to   { opacity: 0; transform: translateY(10px) scale(0.95); }
+    }
+
+    /* ==========================================================================
+       7. МОДАЛЬНЫЕ ОКНА (ИТОГИ СМЕНЫ, АЧИВКИ, ЯГОДЫ, ПЕРЕСМЕНКА)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(6, 8, 13, 0.8);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: modalFadeIn 0.2s ease-out forwards;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #252C3D 0%, #161B26 100%);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      box-shadow:
+        0 10px 0 #090C12,
+        0 24px 54px rgba(0, 0, 0, 0.85);
+      text-align: center;
+    }
+
+    .modal-ribbon {
+      background: linear-gradient(90deg, #B8000F 0%, var(--brand-red) 50%, #B8000F 100%);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      border-bottom: 2px solid var(--brand-gold);
+    }
+
+    .modal-body {
+      padding: 16px;
+    }
+
+    .summary-lynx {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      border: 3px solid var(--brand-gold);
+      background: radial-gradient(circle at 35% 28%, #414B62, #151923);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    .summary-lynx img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+
+    .modal-subtitle {
+      font-size: 12.5px;
+      color: #CBD5E1;
+      margin-bottom: 12px;
+      line-height: 1.35;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-card {
+      background: #11151F;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 13px;
+      padding: 9px 10px;
+    }
+
+    .stat-card.wide {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+    }
+
+    .stat-label { font-size: 9.5px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
+    .stat-val { font-family: var(--font-mono); font-size: 21px; font-weight: 900; color: #FFFFFF; margin-top: 2px; }
+    .stat-val.gold { color: var(--brand-gold-light); }
+
+    .max-cargo-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--tile-bg, #374151);
+      border: 2px solid var(--tile-border, #FFB800);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .max-cargo-badge img { width: 82%; height: 82%; object-fit: contain; }
+
+    .medals-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .medal-chip {
+      background: #11151F;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 11px;
+      padding: 7px 4px;
+      opacity: 0.4;
+    }
+
+    .medal-chip.earned {
+      opacity: 1;
+      border-color: var(--brand-gold);
+      background: linear-gradient(180deg, rgba(255, 184, 0, 0.2), rgba(18, 22, 31, 0.94));
+      box-shadow: 0 0 14px rgba(255, 184, 0, 0.25);
+    }
+
+    .medal-emoji { font-size: 19px; line-height: 1.2; }
+    .medal-name { font-size: 10px; font-weight: 800; color: #F1F5F9; margin-top: 2px; }
+
+    .list-stack {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin: 10px 0 13px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #11151F;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 11px;
+      padding: 8px 10px;
+    }
+
+    .list-item.unlocked {
+      border-color: rgba(255, 184, 0, 0.6);
+      background: linear-gradient(90deg, rgba(255, 184, 0, 0.16), rgba(17, 21, 31, 0.94));
+    }
+
+    .list-item.locked { opacity: 0.58; }
+
+    .item-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .list-item.unlocked .item-ico {
+      background: rgba(255, 184, 0, 0.22);
+      border-color: var(--brand-gold);
+    }
+
+    .item-title { font-size: 13px; font-weight: 800; color: #FFFFFF; }
+    .item-desc { font-size: 11px; color: #B4BDD0; }
+
+    /* Продвинутое окно достижений: карьерный ранг, тиры, прогресс-бары и награды */
+    .ach-rank-header {
+      background: linear-gradient(180deg, rgba(16, 20, 30, 0.96) 0%, rgba(24, 30, 44, 0.92) 100%);
+      border: 1.5px solid rgba(255, 184, 0, 0.42);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      text-align: left;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .ach-rank-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .ach-rank-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .ach-rank-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--brand-gold-light);
+      text-shadow: 0 0 12px rgba(255, 184, 0, 0.4);
+      line-height: 1.2;
+    }
+
+    .ach-rank-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 900;
+      color: #FFFFFF;
+      background: rgba(255, 184, 0, 0.16);
+      border: 1px solid rgba(255, 184, 0, 0.45);
+      border-radius: 999px;
+      padding: 3px 9px;
+      flex-shrink: 0;
+    }
+
+    .ach-overall-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #0A0D14;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .ach-overall-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--brand-red-light), var(--brand-gold), var(--brand-gold-light));
+      box-shadow: 0 0 10px rgba(255, 184, 0, 0.65);
+      transition: width 0.35s ease;
+    }
+
+    .ach-tier-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 10px 0 5px;
+      padding-left: 2px;
+    }
+    .ach-tier-head:first-child { margin-top: 0; }
+    .ach-tier-head.bronze { color: #F59E0B; }
+    .ach-tier-head.silver { color: #CBD5E1; }
+    .ach-tier-head.gold   { color: #FDE047; }
+
+    .ach-card {
+      background: #11151F;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 13px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ach-card.locked { opacity: 0.72; }
+
+    .ach-card.unlocked {
+      opacity: 1;
+      border-color: var(--brand-gold);
+      background: linear-gradient(135deg, rgba(255, 184, 0, 0.16), rgba(17, 21, 31, 0.96));
+      box-shadow: 0 0 14px rgba(255, 184, 0, 0.2);
+    }
+
+    .ach-card-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ach-ico-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .ach-ico-box.tier-bronze { border-color: rgba(217, 119, 6, 0.65); background: rgba(217, 119, 6, 0.15); }
+    .ach-ico-box.tier-silver { border-color: rgba(148, 163, 184, 0.7); background: rgba(148, 163, 184, 0.16); }
+    .ach-ico-box.tier-gold   { border-color: rgba(250, 204, 21, 0.8); background: rgba(250, 204, 21, 0.18); }
+
+    .ach-ico-box img {
+      width: 82%;
+      height: 82%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .ach-ico-fb {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+
+    .ach-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ach-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .ach-claimed-pill {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--brand-gold-light);
+      background: rgba(255, 184, 0, 0.16);
+      border: 1px solid rgba(255, 184, 0, 0.5);
+      border-radius: 999px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ach-prog-wrap {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ach-prog-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: #090C12;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .ach-prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38BDF8, #4ADE80);
+      transition: width 0.25s ease;
+    }
+
+    .ach-card.unlocked .ach-prog-fill {
+      background: linear-gradient(90deg, var(--brand-gold), var(--brand-gold-light));
+    }
+
+    .ach-prog-txt {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #CBD5E1;
+      white-space: nowrap;
+    }
+
+    .ach-berry-dots {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ach-berry-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      filter: grayscale(1) opacity(0.38);
+      transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ach-berry-dot.lit {
+      filter: none;
+      transform: scale(1.06);
+    }
+    .ach-berry-dot.lit.blue   { background: rgba(56, 189, 248, 0.28); border-color: #38BDF8; box-shadow: 0 0 9px rgba(56, 189, 248, 0.7); }
+    .ach-berry-dot.lit.green  { background: rgba(74, 222, 128, 0.28); border-color: #4ADE80; box-shadow: 0 0 9px rgba(74, 222, 128, 0.7); }
+    .ach-berry-dot.lit.pink   { background: rgba(244, 114, 182, 0.28); border-color: #F472B6; box-shadow: 0 0 9px rgba(244, 114, 182, 0.7); }
+    .ach-berry-dot.lit.yellow { background: rgba(250, 204, 21, 0.28); border-color: #FACC15; box-shadow: 0 0 9px rgba(250, 204, 21, 0.7); }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 13px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: 1.5px solid #FCA5A5;
+      background: linear-gradient(180deg, #FF2A3B 0%, var(--brand-red) 58%, #B8000F 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #6B0008, 0 8px 18px rgba(230, 0, 18, 0.42);
+    }
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #6B0008; }
+
+    .btn-gold {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: 1.5px solid #FEF08A;
+      background: linear-gradient(180deg, #FFE066 0%, var(--brand-gold) 60%, var(--brand-gold-dark) 100%);
+      color: #161920;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #78350F, 0 8px 18px rgba(255, 184, 0, 0.35);
+    }
+    .btn-gold:active { transform: translateY(2px); box-shadow: 0 2px 0 #78350F; }
+
+    .btn-share {
+      position: relative;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: 1.5px solid #93C5FD;
+      background: linear-gradient(180deg, #38BDF8 0%, #2563EB 56%, #1D4ED8 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      overflow: hidden;
+      text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 0 #1E3A8A, 0 8px 18px rgba(37, 99, 235, 0.45);
+      transition: transform 0.09s ease, box-shadow 0.09s ease;
+    }
+    .btn-share::before {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 5px;
+      right: 5px;
+      height: 44%;
+      border-radius: 10px 10px 16px 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.04) 100%);
+      pointer-events: none;
+    }
+    .btn-share:active { transform: translateY(2px); box-shadow: 0 2px 0 #1E3A8A, 0 4px 10px rgba(37, 99, 235, 0.4); }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(180deg, #3B4358 0%, #262C3B 100%);
+      color: #E5E9F2;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #11151F;
+    }
+    .btn-secondary:active { transform: translateY(2px); box-shadow: 0 2px 0 #11151F; }
+
+    /* ==========================================================================
+       8. СТАРТОВЫЙ ЭКРАН (ААА-ЗАСТАВКА ПОВЕРХ ИГРЫ)
+       ========================================================================== */
+    .splash-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: max(26px, calc(env(safe-area-inset-top) + 18px)) 20px max(28px, calc(env(safe-area-inset-bottom) + 20px));
+      background-color: #11151E;
+      background-image:
+        linear-gradient(
+          180deg,
+          rgba(8, 10, 16, 0.86) 0%,
+          rgba(8, 10, 16, 0.36) 24%,
+          rgba(8, 10, 16, 0.04) 46%,
+          rgba(8, 10, 16, 0.08) 60%,
+          rgba(8, 10, 16, 0.82) 84%,
+          rgba(8, 10, 16, 0.96) 100%
+        ),
+        url("bg_warehouse.jpg");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .splash-screen.leaving {
+      opacity: 0;
+      transform: scale(1.07);
+      pointer-events: none;
+    }
+
+    .splash-screen.gone {
+      display: none;
+    }
+
+    .splash-top {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .splash-logo-title {
+      font-size: clamp(34px, 10.5vw, 46px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.02;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .splash-logo-main {
+      color: #FFFFFF;
+      text-shadow:
+        0 2px 0 #CBD5E1,
+        0 4px 0 #64748B,
+        0 6px 0 #1E293B,
+        0 10px 24px rgba(0, 0, 0, 0.88);
+    }
+
+    .splash-logo-num {
+      font-family: var(--font-mono);
+      color: var(--brand-gold-light);
+      text-shadow:
+        0 2px 0 var(--brand-gold),
+        0 4px 0 #B37700,
+        0 6px 0 #5C3A00,
+        0 0 22px rgba(255, 184, 0, 0.72),
+        0 10px 24px rgba(0, 0, 0, 0.9);
+    }
+
+    .splash-brand-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(35, 42, 58, 0.94) 0%, rgba(16, 20, 29, 0.96) 100%);
+      border: 1.5px solid rgba(255, 184, 0, 0.52);
+      box-shadow:
+        0 4px 0 rgba(8, 10, 16, 0.9),
+        0 10px 24px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #F8FAFC;
+      text-transform: uppercase;
+    }
+
+    .splash-brand-pill .values-star {
+      filter: drop-shadow(0 0 8px rgba(230, 0, 18, 0.85));
+    }
+
+    .splash-bottom {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      text-align: center;
+    }
+
+    /* Матовая карточка смены в нижней половине (на бетонном полу) */
+    .splash-shift-card {
+      position: relative;
+      width: min(100%, 346px);
+      margin-top: 14px;
+      padding: 12px 14px 12px;
+      background: rgba(20, 24, 32, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* Живой акцент — портрет Рыси на верхнем левом углу карточки */
+    .splash-lynx-badge {
+      position: absolute;
+      top: -22px;
+      left: -8px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 3px solid var(--brand-gold);
+      background: radial-gradient(circle at 35% 28%, #414B62, #151923);
+      box-shadow:
+        0 4px 0 #8A5B00,
+        0 8px 18px rgba(0, 0, 0, 0.65),
+        0 0 14px rgba(255, 184, 0, 0.45);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: lynxBreathe 3.2s ease-in-out infinite;
+    }
+
+    .splash-lynx-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Верхний ряд карточки: Рекорд РЦ и Ачивки */
+    .splash-stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-left: 44px;
+      margin-bottom: 10px;
+    }
+
+    .splash-stat-pill {
+      background: rgba(10, 13, 20, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+    }
+
+    .splash-stat-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .splash-stat-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.15;
+    }
+
+    .splash-stat-val.gold {
+      color: var(--brand-gold-light);
+      text-shadow: 0 0 10px rgba(255, 184, 0, 0.45);
+    }
+
+    .splash-stat-val.rank {
+      font-family: var(--font-main);
+      font-size: 11.5px;
+      line-height: 1.15;
+      color: #F8FAFC;
+    }
+
+    /* Цепочка цели: 32 -> 512 -> 2048 */
+    .splash-chain-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #CBD5E1;
+      margin-bottom: 8px;
+    }
+
+    .splash-chain {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .splash-chain-tile {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: var(--tile-bg, #374151);
+      border: 2px solid var(--tile-border, rgba(255, 255, 255, 0.3));
+      box-shadow:
+        0 3px 0 var(--tile-depth, #111827),
+        0 6px 14px rgba(0, 0, 0, 0.48),
+        inset 0 2px 2px rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .splash-chain-tile.is-goal {
+      border-color: #FEF08A;
+      box-shadow:
+        0 3px 0 #78350F,
+        0 0 22px rgba(255, 184, 0, 0.82),
+        0 0 10px rgba(255, 224, 102, 0.75),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45);
+    }
+
+    .splash-chain-tile img {
+      width: 82%;
+      height: 82%;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+    }
+
+    .splash-chain-fb {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 16px;
+      color: #FFFFFF;
+    }
+
+    .splash-chain-num {
+      position: absolute;
+      right: 3px;
+      bottom: 3px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 900;
+      line-height: 1;
+      color: #FFFFFF;
+      padding: 1.5px 4px;
+      border-radius: 5px;
+      background: rgba(10, 13, 20, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .splash-chain-arrow {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--brand-gold-light);
+      text-shadow: 0 0 10px rgba(255, 184, 0, 0.65);
+    }
+
+    .splash-motto {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #F1F5F9;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 1px 2px rgba(0, 0, 0, 0.95);
+    }
+
+    .splash-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .splash-secondary-btn {
+      width: min(100%, 316px);
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(20, 24, 32, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #E2E8F0;
+      font-family: var(--font-main);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .splash-secondary-btn:active {
+      transform: translateY(2px);
+      background: rgba(34, 41, 56, 0.82);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .splash-start-btn {
+      position: relative;
+      width: min(100%, 316px);
+      padding: 16px 24px;
+      border-radius: 18px;
+      border: 2px solid #FCA5A5;
+      background: linear-gradient(180deg, #FF3344 0%, var(--brand-red) 55%, #B8000F 100%);
+      color: #FFFFFF;
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow:
+        0 6px 0 #6B0008,
+        0 14px 30px rgba(230, 0, 18, 0.55),
+        0 0 24px rgba(255, 51, 68, 0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      animation: splashBtnPulse 2.2s ease-in-out infinite;
+    }
+
+    .splash-start-btn::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 6px;
+      right: 6px;
+      height: 45%;
+      border-radius: 14px 14px 20px 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.04) 100%);
+      pointer-events: none;
+    }
+
+    .splash-start-btn:active {
+      animation: none;
+      transform: translateY(3px) scale(0.98);
+      box-shadow: 0 3px 0 #6B0008, 0 8px 16px rgba(230, 0, 18, 0.5);
+    }
+
+    @keyframes splashBtnPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow:
+          0 6px 0 #6B0008,
+          0 14px 30px rgba(230, 0, 18, 0.52),
+          0 0 22px rgba(255, 51, 68, 0.4);
+      }
+      50% {
+        transform: scale(1.03);
+        box-shadow:
+          0 6px 0 #6B0008,
+          0 18px 38px rgba(230, 0, 18, 0.72),
+          0 0 34px rgba(255, 184, 0, 0.55);
+      }
+    }
+
+    /* ==================== НОВОГОДНЕЕ ОФОРМЛЕНИЕ «РАСПАКОВКА ПРАЗДНИКА» ==================== */
+    .splash-top,
+    .splash-bottom,
+    .ny-showcase {
+      position: relative;
+      z-index: 2;
+    }
+
+    .ny-snow-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ny-flake {
+      position: absolute;
+      top: -12%;
+      left: var(--x, 50%);
+      font-size: var(--size, 14px);
+      color: var(--color, #FFFFFF);
+      opacity: var(--op, 0.75);
+      text-shadow: 0 0 8px currentColor;
+      will-change: transform;
+      animation: nySnowFall var(--dur, 9s) linear var(--delay, 0s) infinite;
+    }
+
+    @keyframes nySnowFall {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(var(--drift, 16px), 56dvh, 0) rotate(180deg);
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 16px) * -0.4), 116dvh, 0) rotate(360deg);
+      }
+    }
+
+    .ny-showcase {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 2px 0;
+      flex-shrink: 1;
+    }
+
+    .ny-showcase.ny-hidden {
+      display: none;
+    }
+
+    .ny-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(14, 58, 138, 0.92) 0%, rgba(230, 0, 18, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.55),
+        0 0 14px rgba(56, 189, 248, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+
+    .ny-carousel {
+      position: relative;
+      width: min(100%, 320px);
+      height: 122px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ny-ball {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.35s ease,
+        filter 0.35s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .ny-ball img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .ny-ball.pos-center {
+      width: 116px;
+      height: 116px;
+      z-index: 3;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 20px rgba(56, 189, 248, 0.55));
+      animation: nyBallFloat 3.4s ease-in-out infinite;
+    }
+
+    .ny-ball.pos-left {
+      width: 78px;
+      height: 78px;
+      z-index: 2;
+      opacity: 0.62;
+      transform: translate(calc(-50% - 92px), -48%) scale(0.9);
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+    }
+
+    .ny-ball.pos-right {
+      width: 78px;
+      height: 78px;
+      z-index: 2;
+      opacity: 0.62;
+      transform: translate(calc(-50% + 92px), -48%) scale(0.9);
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+    }
+
+    .ny-ball.shaking {
+      animation: nyBallShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) !important;
+    }
+
+    @keyframes nyBallFloat {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, calc(-50% - 6px)) scale(1.03);
+      }
+    }
+
+    @keyframes nyBallShake {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+      18%      { transform: translate(calc(-50% - 6px), -50%) rotate(-9deg) scale(1.06); }
+      36%      { transform: translate(calc(-50% + 6px), -50%) rotate(9deg) scale(1.06); }
+      54%      { transform: translate(calc(-50% - 4px), -50%) rotate(-6deg) scale(1.03); }
+      72%      { transform: translate(calc(-50% + 4px), -50%) rotate(5deg) scale(1.02); }
+      88%      { transform: translate(calc(-50% - 2px), -50%) rotate(-2deg) scale(1); }
+    }
+
+    .ny-hint {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #E0F2FE;
+      background: rgba(11, 22, 46, 0.68);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 999px;
+      padding: 3px 12px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    /* Компактная адаптация для невысоких экранов */
+    @media (max-height: 690px) {
+      .app-shell { padding-top: 6px; padding-bottom: 8px; gap: 5px; }
+      .tsd-header { padding: 9px 10px 8px; }
+      .lynx-wrap { width: 78px; height: 78px; }
+      .led-box { padding: 5px 5px 6px; }
+      .led-value { font-size: 20px; }
+      .motto-bar { margin-top: 7px; padding: 4px 8px; font-size: 11px; }
+      .board-frame { width: min(95vw, 390px, calc(100dvh - 270px)); padding: 7px; }
+      .tool-btn { padding: 7px 6px; }
+      .tool-icon { width: 25px; height: 25px; }
+      .tool-name { font-size: 11.5px; }
+      .splash-screen { padding-top: 12px; padding-bottom: 12px; }
+      .splash-top { gap: 6px; }
+      .splash-logo-title { font-size: 32px; }
+      .splash-brand-pill { padding: 5px 14px; font-size: 11.5px; }
+      .ny-showcase { gap: 4px; }
+      .ny-badge { padding: 3px 10px; font-size: 9.5px; }
+      .ny-carousel { height: 86px; }
+      .ny-ball.pos-center { width: 82px; height: 82px; }
+      .ny-ball.pos-left { width: 54px; height: 54px; transform: translate(calc(-50% - 72px), -48%) scale(0.9); }
+      .ny-ball.pos-right { width: 54px; height: 54px; transform: translate(calc(-50% + 72px), -48%) scale(0.9); }
+      .ny-hint { font-size: 10px; padding: 2px 10px; }
+      .splash-bottom { gap: 6px; }
+      .splash-shift-card { margin-top: 8px; padding: 8px 10px; }
+      .splash-lynx-badge { width: 46px; height: 46px; top: -16px; left: -6px; }
+      .splash-stats-row { padding-left: 36px; margin-bottom: 6px; }
+      .splash-chain-tile { width: 40px; height: 40px; }
+      .splash-motto { font-size: 12px; }
+      .splash-start-btn { padding: 11px 18px; font-size: 14.5px; }
+      .splash-secondary-btn { padding: 7px 14px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Всплывающие уведомления (Ягоды, Ачивки, План смены) -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="app-shell">
+    <!-- ==================== СТАРТОВЫЙ ЭКРАН (ААА-ЗАСТАВКА) ==================== -->
+    <section class="splash-screen" id="splashScreen" aria-label="Стартовый экран игры">
+      <!-- Слой с падающими и вращающимися восьмиконечными звёздочками -->
+      <div class="ny-snow-layer" id="nySnowLayer" aria-hidden="true"></div>
+
+      <div class="splash-top">
+        <h1 class="splash-logo-title">
+          <span class="splash-logo-main">СМЕНА</span>
+          <span class="splash-logo-num">2048</span>
+        </h1>
+        <div class="splash-brand-pill">
+          <svg class="values-star" viewBox="0 0 100 100" width="20" height="20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="40" y="8" width="20" height="84" rx="4" fill="#E60012"/>
+            <rect x="40" y="8" width="20" height="84" rx="4" fill="#E60012" transform="rotate(60 50 50)"/>
+            <rect x="40" y="8" width="20" height="84" rx="4" fill="#E60012" transform="rotate(120 50 50)"/>
+          </svg>
+          <span>МАГНИТ ЛОГИСТИКА</span>
+        </div>
+      </div>
+
+      <!-- Интерактивная новогодняя витрина шаров «Распаковка праздника» -->
+      <div class="ny-showcase" id="nyShowcase">
+        <div class="ny-badge">✳ Распаковка праздника</div>
+        <div class="ny-carousel" id="nyCarousel">
+          <button class="ny-ball" type="button" data-idx="0" aria-label="Снежный шар: Козлик">
+            <img src="ball1.png" alt="Синий козлик в снежном шаре" draggable="false" />
+          </button>
+          <button class="ny-ball" type="button" data-idx="1" aria-label="Снежный шар: Ладья">
+            <img src="ball2.png" alt="Синяя шахматная ладья в снежном шаре" draggable="false" />
+          </button>
+          <button class="ny-ball" type="button" data-idx="2" aria-label="Снежный шар: Диско-снеговик">
+            <img src="ball3.png" alt="Зеркальный синий диско-снеговик в снежном шаре" draggable="false" />
+          </button>
+        </div>
+        <div class="ny-hint" id="nyHint">Тапни на шар — встряхни будни!</div>
+      </div>
+
+      <div class="splash-bottom">
+        <!-- Карточка смены в стиле матового стекла -->
+        <div class="splash-shift-card">
+          <div class="splash-lynx-badge">
+            <img id="splashLynxImg" src="lynx_happy.png" alt="Рысь" />
+            <div class="lynx-fallback" id="splashLynxFallback"></div>
+          </div>
+
+          <div class="splash-stats-row">
+            <div class="splash-stat-pill">
+              <span class="splash-stat-lbl">РЕКОРД РЦ</span>
+              <span class="splash-stat-val gold" id="splashBestVal">0</span>
+            </div>
+            <div class="splash-stat-pill">
+              <span class="splash-stat-lbl" id="splashAchLbl">🏆 РАНГ · 0/12</span>
+              <span class="splash-stat-val rank" id="splashAchVal">Стажёр РЦ</span>
+            </div>
+          </div>
+
+          <div class="splash-chain-label">Путь груза до рекорда</div>
+          <div class="splash-chain">
+            <div class="splash-chain-tile tile-v-32">
+              <img src="tile_32.png" alt="32" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'; this.nextElementSibling.nextElementSibling.style.display='none';" />
+              <span class="splash-chain-fb">32</span>
+              <span class="splash-chain-num">32</span>
+            </div>
+            <span class="splash-chain-arrow" aria-hidden="true">➜</span>
+            <div class="splash-chain-tile tile-v-512">
+              <img src="tile_512.png" alt="512" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'; this.nextElementSibling.nextElementSibling.style.display='none';" />
+              <span class="splash-chain-fb">512</span>
+              <span class="splash-chain-num">512</span>
+            </div>
+            <span class="splash-chain-arrow" aria-hidden="true">➜</span>
+            <div class="splash-chain-tile tile-v-2048 is-goal">
+              <img src="tile_2048.png" alt="2048" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'; this.nextElementSibling.nextElementSibling.style.display='none';" />
+              <span class="splash-chain-fb">2048</span>
+              <span class="splash-chain-num">2048</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="splash-motto">С душой, умом и полной отдачей</div>
+        <div class="splash-actions">
+          <button class="splash-start-btn" id="splashStartBtn" type="button">НАЧАТЬ СМЕНУ</button>
+          <button class="splash-secondary-btn" id="splashNewShiftBtn" type="button" style="display:none">Начать новую смену</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 1. ВЕРХНЯЯ ПАНЕЛЬ (КРУПНЫЙ 3D-ДАШБОРД ТСД) ==================== -->
+    <header class="tsd-header">
+      <div class="tsd-top-row">
+        <!-- Крупная живая Рысь -->
+        <div class="lynx-wrap lynx-normal" id="lynxWrap">
+          <div class="lynx-frame">
+            <img id="lynxImg" src="lynx_normal.png" alt="Рысь" />
+            <div class="lynx-fallback" id="lynxFallback"></div>
+          </div>
+        </div>
+
+        <!-- Массивные табло и кнопки -->
+        <div class="tsd-controls-area">
+          <div class="score-row">
+            <div class="led-box" id="scoreBox">
+              <div class="led-label">СЧЁТ</div>
+              <div class="led-value" id="scoreVal">0</div>
+            </div>
+            <div class="led-box best">
+              <div class="led-label">РЕКОРД</div>
+              <div class="led-value" id="bestVal">0</div>
+            </div>
+          </div>
+
+          <div class="header-btns">
+            <!-- Кнопка фоновой музыки -->
+            <button class="btn-3d btn-hdr-icon" id="musicBtn" type="button" aria-label="Музыка" title="Фоновая музыка">
+              <span id="musicIcon">🎵</span>
+            </button>
+
+            <!-- Кнопка звуковых эффектов -->
+            <button class="btn-3d btn-hdr-icon" id="soundBtn" type="button" aria-label="Звуки" title="Звуковые эффекты">
+              <span id="soundIcon">🔊</span>
+            </button>
+
+            <!-- Кнопка ачивок -->
+            <button class="btn-3d btn-hdr-icon ach-btn" id="achBtn" type="button" aria-label="Ачивки" title="Достижения">
+              <span>🏆</span>
+            </button>
+
+            <!-- Кнопка правил -->
+            <button class="btn-3d btn-hdr-icon" id="rulesBtn" type="button" aria-label="Правила" title="Как играть">
+              <span>?</span>
+            </button>
+
+            <!-- Кнопка перезапуска -->
+            <button class="btn-3d btn-new-shift" id="newShiftBtn" type="button">
+              Новая смена
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Плашка с красной звёздочкой, девизом и комбо-множителем -->
+      <div class="motto-bar" id="mottoBar">
+        <svg class="values-star" viewBox="0 0 100 100" width="22" height="22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="40" y="8" width="20" height="84" rx="4" fill="#E60012"/>
+          <rect x="40" y="8" width="20" height="84" rx="4" fill="#E60012" transform="rotate(60 50 50)"/>
+          <rect x="40" y="8" width="20" height="84" rx="4" fill="#E60012" transform="rotate(120 50 50)"/>
+        </svg>
+        <span>С душой, умом и полной отдачей</span>
+        <span class="combo-tag" id="comboTag">×1.5</span>
+      </div>
+
+      <!-- Облачко реплик Рыси привязано к нижней грани шапки (без слова «Рысь:») -->
+      <div class="lynx-bubble" id="lynxBubble">
+        <span id="lynxBubbleText">ТСД заряжен, кофе выпит — погнали!</span>
+      </div>
+    </header>
+
+    <!-- ==================== 2. ПЛАН СМЕНЫ И АКТИВНЫЕ РЕЖИМЫ ==================== -->
+    <section class="sub-hud" aria-label="План смены и статусы">
+      <div class="mission-bar" id="missionBar">
+        <div class="mission-progress-fill" id="missionFill"></div>
+        <div class="mission-text">
+          <span>📋</span>
+          <span id="missionTitle">Сделай 15 слияний</span>
+        </div>
+        <div class="mission-badge" id="missionProgress">0/15</div>
+      </div>
+
+      <div class="status-overlays">
+        <div class="mode-pill" id="modePill">Выберите плитку</div>
+        <div class="buff-pill" id="buffPill">🫐 Финансы ×2: <span id="buffMovesLeft">0</span> ход.</div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ИГРОВОЕ ПОЛЕ 4×4 (МЕТАЛЛИЧЕСКАЯ 3D-РАМА) ==================== -->
+    <section class="board-stage" aria-label="Игровое поле 4 на 4">
+      <div class="board-frame" id="boardArea">
+        <span class="frame-rivet rivet-tl" aria-hidden="true"></span>
+        <span class="frame-rivet rivet-tr" aria-hidden="true"></span>
+        <span class="frame-rivet rivet-bl" aria-hidden="true"></span>
+        <span class="frame-rivet rivet-br" aria-hidden="true"></span>
+
+        <div class="board-surface">
+          <div class="grid-bg">
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+          </div>
+          <div class="tiles-layer" id="tilesLayer"></div>
+          <div class="float-fx-layer" id="floatFxLayer"></div>
+          <div class="swipe-hint-overlay" id="swipeHint" aria-hidden="true">
+            <div class="swipe-hint-card">
+              <div class="swipe-hand-stage">
+                <span class="swipe-arrow-right">➜</span>
+                <span class="swipe-arrow-down">⬇</span>
+                <svg class="swipe-hand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M15 5.5a2.5 2.5 0 0 1 5 0V15h1.5a2.3 2.3 0 0 1 2.3 2.3v.7h1.2a2.2 2.2 0 0 1 2.2 2.2v1h.8a2 2 0 0 1 2 2v2.6c0 4.5-3.4 7.7-8.2 7.7h-4.4c-3.1 0-5.6-1.5-7.2-4.2l-3.3-5.6a2.3 2.3 0 0 1 3.7-2.7l2.4 2.4V5.5Z" fill="#FFFFFF" stroke="#161A23" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="17.5" cy="5.5" r="4.5" fill="rgba(255, 184, 0, 0.35)"/>
+                </svg>
+              </div>
+              <div class="swipe-hint-text">Свайпай по полю, чтобы объединять одинаковые грузы!</div>
+            </div>
+          </div>
+        </div>
+        <canvas id="fxCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- ==================== 4. НИЖНЯЯ ПАНЕЛЬ — 3 КРУПНЫЕ 3D-КНОПКИ ==================== -->
+    <footer class="tools-dock">
+      <!-- 1. Рохля -->
+      <button class="tool-btn btn-swap" id="toolSwap" type="button">
+        <span class="tool-badge" id="badgeSwap">2</span>
+        <span class="tool-icon">
+          <svg width="30" height="28" viewBox="0 0 28 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 4v11h16" stroke="#FFFFFF" stroke-width="3"/>
+            <path d="M4 4h5.5" stroke="#FEF08A" stroke-width="2.8"/>
+            <path d="M12 15v-4.5h9V15" stroke="#FFFBEB" stroke-width="2" fill="rgba(255,255,255,0.22)"/>
+            <circle cx="8" cy="19.2" r="2.4" fill="#1E293B" stroke="#FFFFFF" stroke-width="1.2"/>
+            <circle cx="21" cy="19.2" r="2.4" fill="#1E293B" stroke="#FFFFFF" stroke-width="1.2"/>
+          </svg>
+        </span>
+        <span class="tool-name">Рохля</span>
+      </button>
+
+      <!-- 2. Пресс -->
+      <button class="tool-btn btn-press" id="toolPress" type="button">
+        <span class="tool-badge" id="badgePress">1</span>
+        <span class="tool-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="4" rx="1.2" fill="#FFFFFF"/>
+            <path d="M12 7v5m-3-2l3 3 3-3" stroke="#FEF08A" stroke-width="2.5"/>
+            <rect x="5" y="14" width="14" height="6" rx="1.4" fill="#78350F" stroke="#FDE68A" stroke-width="1.8"/>
+            <line x1="9" y1="14" x2="9" y2="20" stroke="#FEF3C7" stroke-width="1.3"/>
+            <line x1="15" y1="14" x2="15" y2="20" stroke="#FEF3C7" stroke-width="1.3"/>
+          </svg>
+        </span>
+        <span class="tool-name">Пресс</span>
+      </button>
+
+      <!-- 3. Ягоды -->
+      <button class="tool-btn btn-berries" id="toolBerries" type="button">
+        <span class="tool-badge" id="badgeBerries">4</span>
+        <span class="tool-icon">
+          <svg width="30" height="28" viewBox="0 0 26 26" fill="none">
+            <circle cx="8.5" cy="9" r="4.5" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1.3"/>
+            <circle cx="17.5" cy="9" r="4.5" fill="#4ADE80" stroke="#FFFFFF" stroke-width="1.3"/>
+            <circle cx="8.5" cy="17.5" r="4.5" fill="#F472B6" stroke="#FFFFFF" stroke-width="1.3"/>
+            <circle cx="17.5" cy="17.5" r="4.5" fill="#FACC15" stroke="#FFFFFF" stroke-width="1.3"/>
+            <polygon points="14,5 10.2,13.5 13.4,13.5 11.8,21 16.8,12 13.6,12" fill="#FEF08A" stroke="#161921" stroke-width="0.95" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="tool-name">Ягоды</span>
+      </button>
+    </footer>
+  </main>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: ИТОГИ СМЕНЫ ==================== -->
+  <div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-ribbon">
+        <span>★ МАГНИТ ЛОГИСТИКА</span>
+        <span>ИТОГИ СМЕНЫ</span>
+      </div>
+      <div class="modal-body">
+        <div class="summary-lynx" id="summaryLynx"></div>
+        <h2 class="modal-title" id="summaryTitle">Смена завершена!</h2>
+        <p class="modal-subtitle" id="summarySubtitle">Скриншот готов для рабочего чата!</p>
+
+        <div class="summary-grid">
+          <div class="stat-card">
+            <div class="stat-label">Счёт смены</div>
+            <div class="stat-val" id="sumScore">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Рекорд</div>
+            <div class="stat-val gold" id="sumBest">0</div>
+          </div>
+          <div class="stat-card wide">
+            <div style="text-align:left">
+              <div class="stat-label">Максимальный груз</div>
+              <div class="stat-val" style="font-size:17px" id="sumMaxVal">Уровень 2</div>
+            </div>
+            <div class="max-cargo-badge" id="sumMaxBadge">2</div>
+          </div>
+        </div>
+
+        <div class="medals-row">
+          <div class="medal-chip" id="medalSoul">
+            <div class="medal-emoji">❤️</div>
+            <div class="medal-name">С душой</div>
+          </div>
+          <div class="medal-chip" id="medalMind">
+            <div class="medal-emoji">🧠</div>
+            <div class="medal-name">С умом</div>
+          </div>
+          <div class="medal-chip" id="medalPower">
+            <div class="medal-emoji">⚡</div>
+            <div class="medal-name">Полная отдача</div>
+          </div>
+        </div>
+
+        <div class="motto-bar" style="margin-top:0">
+          <svg class="values-star" viewBox="0 0 100 100" width="22" height="22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="40" y="8" width="20" height="84" rx="4" fill="#E60012"/>
+            <rect x="40" y="8" width="20" height="84" rx="4" fill="#E60012" transform="rotate(60 50 50)"/>
+            <rect x="40" y="8" width="20" height="84" rx="4" fill="#E60012" transform="rotate(120 50 50)"/>
+          </svg>
+          <span>С душой, умом и полной отдачей</span>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-gold" id="continueBtn" type="button" style="display:none">Продолжить смену</button>
+          <button class="btn-share" id="shareResultBtn" type="button">📤 Поделиться результатом</button>
+          <button class="btn-primary" id="restartFromSummaryBtn" type="button">Новая смена</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: АЧИВКИ 🏆 ==================== -->
+  <div class="modal-backdrop" id="achModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-ribbon">
+        <span>🏆 ДОСТИЖЕНИЯ РЦ</span>
+        <span id="achCounter">0 / 12</span>
+      </div>
+      <div class="modal-body">
+        <div class="ach-rank-header">
+          <div class="ach-rank-top">
+            <div>
+              <div class="ach-rank-label">Карьерный ранг</div>
+              <div class="ach-rank-name" id="achRankName">Стажёр РЦ</div>
+            </div>
+            <div class="ach-rank-count" id="achRankCount">0 / 12</div>
+          </div>
+          <div class="ach-overall-bar">
+            <div class="ach-overall-fill" id="achOverallFill"></div>
+          </div>
+        </div>
+        <div class="list-stack" id="achList"></div>
+        <button class="btn-secondary" id="closeAchBtn" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: ПАМЯТКА «ЯГОДЫ» ==================== -->
+  <div class="modal-backdrop" id="berriesModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-ribbon">
+        <span>ПРОГРАММА «ЯГОДЫ»</span>
+        <span>4 БОНУСА</span>
+      </div>
+      <div class="modal-body">
+        <p class="modal-subtitle" style="margin-bottom:8px">
+          Раз в 20–25 ходов на новом грузе появляется сияющая ягода. Объедини плитку, чтобы включить бафф!
+        </p>
+        <div class="list-stack">
+          <div class="list-item">
+            <div class="item-ico" style="background:radial-gradient(circle at 30% 30%, #7DD3FC, #0284C7)">🫐</div>
+            <div>
+              <div class="item-title">Синяя — Финансы</div>
+              <div class="item-desc">Очки ×2 на следующие 5 ходов.</div>
+            </div>
+          </div>
+          <div class="list-item">
+            <div class="item-ico" style="background:radial-gradient(circle at 30% 30%, #86EFAC, #16A34A)">🍏</div>
+            <div>
+              <div class="item-title">Зелёная — Здоровье</div>
+              <div class="item-desc">+1 заряд к «Рохле» и «Прессу».</div>
+            </div>
+          </div>
+          <div class="list-item">
+            <div class="item-ico" style="background:radial-gradient(circle at 30% 30%, #F9A8D4, #DB2777)">🍓</div>
+            <div>
+              <div class="item-title">Розовая — Профессия</div>
+              <div class="item-desc">Случайная мелкая плитка повышается на +1 уровень.</div>
+            </div>
+          </div>
+          <div class="list-item">
+            <div class="item-ico" style="background:radial-gradient(circle at 30% 30%, #FEF08A, #CA8A04)">🍋</div>
+            <div>
+              <div class="item-title">Жёлтая — Социум</div>
+              <div class="item-desc">Убирает с поля 2 самые мелкие мешающие плитки.</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn-secondary" id="closeBerriesBtn" type="button">Понятно, в работу!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ НОВОЙ СМЕНЫ ==================== -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-ribbon">
+        <span>ПЕРЕСМЕНКА</span>
+        <span>ТСД</span>
+      </div>
+      <div class="modal-body">
+        <h3 class="modal-title" style="font-size:18px">Начать новую смену?</h3>
+        <p class="modal-subtitle">Текущее поле будет очищено, а рекорд и ачивки сохранятся.</p>
+        <div class="modal-actions">
+          <button class="btn-primary" id="confirmNewYes" type="button">Да, новая смена</button>
+          <button class="btn-secondary" id="confirmNewNo" type="button">Отмена</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: КАК ИГРАТЬ ==================== -->
+  <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-ribbon">
+        <span>❓ ИНСТРУКТАЖ</span>
+        <span>КАК ИГРАТЬ</span>
+      </div>
+      <div class="modal-body">
+        <div class="list-stack">
+          <div class="list-item">
+            <div class="item-ico" style="background:rgba(56, 189, 248, 0.2); border-color:#38BDF8">👆</div>
+            <div>
+              <div class="item-title">1. Сдвигай грузы</div>
+              <div class="item-desc">Свайпай пальцем в любую сторону — все плитки едут до упора.</div>
+            </div>
+          </div>
+          <div class="list-item">
+            <div class="item-ico" style="background:rgba(255, 184, 0, 0.22); border-color:#FFB800">📦</div>
+            <div>
+              <div class="item-title">2. Укрупняй партию</div>
+              <div class="item-desc">Две одинаковые коробки сливаются в следующую (2+2 → 4 и так до Золотого герба 2048).</div>
+            </div>
+          </div>
+          <div class="list-item">
+            <div class="item-ico" style="background:rgba(230, 0, 18, 0.22); border-color:#FF3344">🛠️</div>
+            <div>
+              <div class="item-title">3. Пользуйся техникой</div>
+              <div class="item-desc">Рохля меняет соседние плитки местами, а Пресс убирает мелкие коробки 2, 4, 8.</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary" id="closeRulesBtn" type="button">Понятно, погнали!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================================================================
+         1. КОНСТАНТЫ, АЧИВКИ И РАСШИРЕННЫЙ СЛОВАРЬ РЕПЛИК РЫСИ
+         ======================================================================== */
+      const GRID_SIZE        = 4;
+      const MAX_TOOL_CHARGES = 3;
+      const STORAGE_KEY      = 'magnit_2048_shift_state_v3';
+      const BEST_KEY         = 'magnit_2048_best_v2';
+      const ACH_KEY          = 'magnit_2048_achievements_v2';
+      const SOUND_KEY        = 'magnit_2048_sound_v2';
+      const MUSIC_KEY        = 'magnit_2048_music_v3';
+
+      const BERRY_TYPES = {
+        blue:   { name: 'Синяя ягода — Финансы',     desc: 'Очки ×2 на следующие 5 ходов!', color: '#38BDF8', icon: '🫐' },
+        green:  { name: 'Зелёная ягода — Здоровье',  desc: '+1 заряд к «Рохле» и «Прессу»!', color: '#4ADE80', icon: '🍏' },
+        pink:   { name: 'Розовая ягода — Профессия', desc: 'Случайная мелкая плитка +1 уровень!', color: '#F472B6', icon: '🍓' },
+        yellow: { name: 'Жёлтая ягода — Социум',     desc: '2 самых мелких груза убраны с поля!', color: '#FACC15', icon: '🍋' }
+      };
+
+      const ACHIEVEMENTS_DEF = [
+        // 🥉 Бронза
+        { id: 'score1000',   tier: 'bronze', icon: '⚡',  title: 'Первая смена',       desc: 'Набрать 1 000 очков',                         progressType: 'score',    target: 1000 },
+        { id: 'cage32',      tier: 'bronze', icon: '📦',  sprite: 'tile_32.png',   fallbackNum: '32',   title: 'Первый пошёл!',      desc: 'Собрать Кейдж (32)' },
+        { id: 'pallet64',    tier: 'bronze', icon: '📦',  sprite: 'tile_64.png',   fallbackNum: '64',   title: 'В стрейч на совесть', desc: 'Собрать Запалеченный поддон (64)' },
+        { id: 'missions3',   tier: 'bronze', icon: '📋',  title: 'Ударник плана',      desc: 'Выполнить 3 задания «Плана смены»',           progressType: 'missions', target: 3 },
+        // 🥈 Серебро
+        { id: 'cold128',     tier: 'silver', icon: '❄️',  sprite: 'tile_128.png',  fallbackNum: '128',  title: 'Холодовая цепь',     desc: 'Собрать Термобокс (128)' },
+        { id: 'cleanZone',   tier: 'silver', icon: '♻️',  title: 'Чистый участок',     desc: 'Отправить под «Пресс» 5 коробок',             progressType: 'press',    target: 5 },
+        { id: 'swapMaster',  tier: 'silver', icon: '🛞',  title: 'Мастер рохли',       desc: 'Сделать 4 перестановки «Рохлей»',             progressType: 'swap',     target: 4 },
+        { id: 'comboMaster', tier: 'silver', icon: '🔥',  title: 'Мастер комбо',       desc: 'Сделать 3+ слияний одним свайпом' },
+        // 🥇 Золото
+        { id: 'sitrak512',   tier: 'gold',   icon: '🚛',  sprite: 'tile_512.png',  fallbackNum: '512',  title: 'Король трассы',      desc: 'Собрать фуру SITRAK (512)' },
+        { id: 'doubleTruck', tier: 'gold',   icon: '🚛',  sprite: 'tile_512.png',  fallbackNum: '×2',   title: 'Двойной рейс',       desc: 'Держать на поле 2 фуры SITRAK (512) сразу' },
+        { id: 'vitamins',    tier: 'gold',   icon: '⚡',  title: 'Витаминный заряд',   desc: 'Поймать все 4 вида «Ягод»',                   progressType: 'berries',  target: 4 },
+        { id: 'legend2048',  tier: 'gold',   icon: '👑',  sprite: 'tile_2048.png', fallbackNum: '2048', title: 'Легенда РЦ',         desc: 'Собрать Золотой герб (2048)' }
+      ];
+
+      function getCareerRank(unlockedCount) {
+        if (unlockedCount >= 12) return 'Легенда Магнит Логистики';
+        if (unlockedCount >= 9)  return 'Начальник склада';
+        if (unlockedCount >= 6)  return 'Бригадир смены';
+        if (unlockedCount >= 3)  return 'Оператор склада';
+        return 'Стажёр РЦ';
+      }
+
+      /* ========================================================================
+         2. СЛОВАРЬ РЕПЛИК РЫСИ (БЕЗ СЛОВА «РАМПА») И ВИБРООТКЛИК
+         ======================================================================== */
+      const LYNX_QUOTES = {
+        start: [
+          'ТСД заряжен, кофе выпит — погнали!',
+          'Надеюсь, сегодня без аврала… хотя кого я обманываю.',
+          'Смена открыта! Главное — не заставить проезд.',
+          'Участок чистый, план горит — начинаем!'
+        ],
+        regular: [
+          'Нормально идём, чётко в графике.',
+          'Короб к коробу — и план в кармане.',
+          'Не спеши, тут главное — с умом разложить.',
+          'Красиво ложится, аж глаз радуется.',
+          'Склад любит порядок и ровные ряды!',
+          'Отгрузка по часам — так держать.',
+          'На участке тишина и чёткий ритм.',
+          'Экспедиция одобряет такую укладку!',
+          'Ни одного лишнего движения — профи!',
+          'Смена идёт как по маслу.'
+        ],
+        tile32: [
+          'Опа, кейдж готов! Стяжку точно застегнул?',
+          'Транспортная телега на ходу — поехали!',
+          'Колёсики не скрипят? Значит, годный кейдж.'
+        ],
+        tile64: [
+          'Замотал в стрейч на совесть — не развалится!',
+          'Поддон как с картинки, хоть на выставку.',
+          'Плёнки не пожалел, держится монолитом!'
+        ],
+        tile128: [
+          'Холодовая цепь под контролем!',
+          'Свежак пошёл, держим правильный градус!',
+          'Термобокс заряжен — всё доедет свежим.'
+        ],
+        tile512: [
+          'SITRAK на линии! Медведь уже греет движок.',
+          'Полный кузов! Пошла жара на трассу!',
+          'Вот это объём — магазины точно не опустеют.'
+        ],
+        tile1024: [
+          'Целый автопоезд! Ты сегодня в ударе!',
+          'Двойная сцепка — расступись, трасса!',
+          'Начальник смены уже смотрит с уважением.'
+        ],
+        tile2048: [
+          'ЛЕГЕНДА РЦ! Золотой герб твой!',
+          'Всё, можно за премией — смена закрыта на 100%!',
+          'Вот это уровень! С душой, умом и полной отдачей!'
+        ],
+        combo: [
+          'Ого, вот это темп! С полной отдачей!',
+          'Красиво разложил, как по нотам!',
+          'Да ты не оператор, ты гроссмейстер склада!',
+          'Вот это серия — экспедиция в восторге!',
+          'Скорость света! Участок просто горит!',
+          'Чёткая цепочка — ни секунды простоя!',
+          'ТСД еле успевает пикать за тобой!',
+          'Мощный рывок! План смены трещит по швам!',
+          'С душой, умом и отличным комбо!'
+        ],
+        swap: [
+          'Рохля в деле — разруливаем затор!',
+          'Ловкая перестановка, с умом подошёл.',
+          'Подвинули аккуратно, ни один угол не задели.'
+        ],
+        press: [
+          'Вжух — и нет лишнего картона! Чистота на участке.',
+          'Под пресс его! Вторсырьё тоже должно работать.',
+          'Минус завал, плюс порядок на складе!'
+        ],
+        berry: [
+          'О, Ягоды подъехали — ловим витаминный бафф!',
+          'Бонус от «Ягод» в деле, работаем на максимум!',
+          'Заряд энергии получен — жмём дальше!'
+        ],
+        panic: [
+          'Шеф, места нет! Сейчас весь склад забьём!',
+          'Осторожнее, проезд почти перекрыт!',
+          'Пахнет авралом… тащи рохлю или пресс!',
+          'Ещё пара коробок — и мы тут замуруемся!'
+        ]
+      };
+
+      function vibrate(pattern) {
+        try {
+          if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+          }
+        } catch (_) {}
+      }
+
+      /* ========================================================================
+         3. АУДИО-ДВИЖОК: ЗВУКИ + ГЕНЕРАТОР ФОНОВОЙ LO-FI МУЗЫКИ (WEB AUDIO API)
+         ======================================================================== */
+      const AudioEngine = (() => {
+        let ctx = null;
+        let soundEnabled = localStorage.getItem(SOUND_KEY) !== '0';
+        let musicEnabled = localStorage.getItem(MUSIC_KEY) !== '0';
+
+        // Параметры фонового синт-грува (94 BPM, 8th-step = 319ms)
+        let musicMaster = null;
+        let musicPlaying = false;
+        let musicTimer = null;
+        let nextStepTime = 0;
+        let stepIndex = 0;
+        let userUnlocked = false;
+
+        // 4-тактовая тёплая аккордовая прогрессия (Am7 -> Fmaj7 -> Dm7 -> Em7)
+        const CHORDS = [
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [146.83, 220.00, 261.63, 349.23], // Dm7
+          [164.81, 246.94, 293.66, 392.00]  // Em7
+        ];
+        const BASS_ROOTS = [110.00, 87.31, 73.42, 82.41];
+        const MELODY_STEPS = [
+          523.25, 0, 659.25, 0, 587.33, 523.25, 0, 440.00,
+          0, 523.25, 0, 440.00, 392.00, 0, 329.63, 0,
+          440.00, 0, 523.25, 0, 587.33, 0, 523.25, 440.00,
+          493.88, 0, 392.00, 0, 329.63, 0, 0, 0
+        ];
+        const STEP_DUR = 60 / 94 / 2; // восьмая доля при 94 BPM
+
+        function ensureCtx() {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return ctx;
+        }
+
+        function ensureMusicBus() {
+          const c = ensureCtx();
+          if (!c) return null;
+          if (!musicMaster) {
+            musicMaster = c.createGain();
+            musicMaster.gain.setValueAtTime(0.0001, c.currentTime);
+            musicMaster.connect(c.destination);
+          }
+          return c;
+        }
+
+        function scheduleStep(step, t) {
+          if (!ctx || !musicMaster) return;
+          const bar = Math.floor(step / 8) % 4;
+          const beatInBar = step % 8;
+
+          // 1. Тёплый электропиано-аккорд в начале такта и мягкий повтор на 5-й доле
+          if (beatInBar === 0 || beatInBar === 5) {
+            const chord = CHORDS[bar];
+            const dur = beatInBar === 0 ? STEP_DUR * 4.4 : STEP_DUR * 2.6;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(980, t);
+            filter.connect(musicMaster);
+
+            chord.forEach((freq) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, t);
+              g.gain.setValueAtTime(0.0001, t);
+              g.gain.linearRampToValueAtTime(0.055, t + 0.045);
+              g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+              osc.connect(g);
+              g.connect(filter);
+              osc.start(t);
+              osc.stop(t + dur + 0.03);
+            });
+          }
+
+          // 2. Мягкий тёплый бас
+          if (beatInBar === 0 || beatInBar === 3 || beatInBar === 6) {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(BASS_ROOTS[bar], t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(0.14, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + STEP_DUR * 2.1);
+            osc.connect(g);
+            g.connect(musicMaster);
+            osc.start(t);
+            osc.stop(t + STEP_DUR * 2.2);
+          }
+
+          // 3. Деликатный lo-fi кик на 0 и 4 (плюс синкопа на 5 в чётных тактах)
+          if (beatInBar === 0 || beatInBar === 4 || (bar % 2 === 1 && beatInBar === 5)) {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(115, t);
+            osc.frequency.exponentialRampToValueAtTime(42, t + 0.11);
+            g.gain.setValueAtTime(0.18, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+            osc.connect(g);
+            g.connect(musicMaster);
+            osc.start(t);
+            osc.stop(t + 0.15);
+          }
+
+          // 4. Тихий мягкий хэт на слабых долях
+          if (beatInBar % 2 === 1) {
+            const len = Math.floor(ctx.sampleRate * 0.035);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            const hp = ctx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(5200, t);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.038, t);
+            g.gain.exponentialRampToValueAtTime(0.0008, t + 0.035);
+            src.connect(hp); hp.connect(g); g.connect(musicMaster);
+            src.start(t);
+          }
+
+          // 5. Ненавязчивая синт-мелодия
+          const melFreq = MELODY_STEPS[step % MELODY_STEPS.length];
+          if (melFreq > 0) {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(melFreq, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(0.036, t + 0.025);
+            g.gain.exponentialRampToValueAtTime(0.0008, t + STEP_DUR * 1.8);
+            osc.connect(g);
+            g.connect(musicMaster);
+            osc.start(t);
+            osc.stop(t + STEP_DUR * 1.9);
+          }
+        }
+
+        function startMusic() {
+          if (!musicEnabled || musicPlaying) return;
+          const c = ensureMusicBus();
+          if (!c) return;
+          musicPlaying = true;
+          const now = c.currentTime;
+          musicMaster.gain.cancelScheduledValues(now);
+          musicMaster.gain.setValueAtTime(Math.max(0.0001, musicMaster.gain.value), now);
+          musicMaster.gain.linearRampToValueAtTime(0.28, now + 1.1);
+
+          nextStepTime = now + 0.08;
+          musicTimer = setInterval(() => {
+            if (!ctx || !musicPlaying) return;
+            while (nextStepTime < ctx.currentTime + 0.22) {
+              scheduleStep(stepIndex, nextStepTime);
+              stepIndex = (stepIndex + 1) % 32;
+              nextStepTime += STEP_DUR;
+            }
+          }, 90);
+        }
+
+        function stopMusic() {
+          musicPlaying = false;
+          if (musicTimer) {
+            clearInterval(musicTimer);
+            musicTimer = null;
+          }
+          if (ctx && musicMaster) {
+            const now = ctx.currentTime;
+            musicMaster.gain.cancelScheduledValues(now);
+            musicMaster.gain.setValueAtTime(Math.max(0.0001, musicMaster.gain.value), now);
+            musicMaster.gain.linearRampToValueAtTime(0.0001, now + 0.28);
+          }
+        }
+
+        /* Автозапуск музыки после первого взаимодействия игрока */
+        function onFirstInteraction() {
+          if (userUnlocked) return;
+          userUnlocked = true;
+          ensureCtx();
+          if (musicEnabled) startMusic();
+        }
+
+        function isSoundEnabled() { return soundEnabled; }
+        function isMusicEnabled() { return musicEnabled; }
+
+        function toggleSound() {
+          soundEnabled = !soundEnabled;
+          localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0');
+          if (soundEnabled) playClick();
+          return soundEnabled;
+        }
+
+        function toggleMusic() {
+          musicEnabled = !musicEnabled;
+          localStorage.setItem(MUSIC_KEY, musicEnabled ? '1' : '0');
+          userUnlocked = true;
+          if (musicEnabled) startMusic();
+          else stopMusic();
+          playClick();
+          return musicEnabled;
+        }
+
+        /* --- Звуковые эффекты --- */
+        function sfxCtx() {
+          if (!soundEnabled) return null;
+          return ensureCtx();
+        }
+
+        function playSwipe() {
+          const c = sfxCtx();
+          if (!c) return;
+          try {
+            const now = c.currentTime;
+            const dur = 0.055;
+            const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2.2) * 0.35;
+            const src = c.createBufferSource();
+            src.buffer = buf;
+            const flt = c.createBiquadFilter();
+            flt.type = 'bandpass';
+            flt.frequency.setValueAtTime(680, now);
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.28, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            src.connect(flt); flt.connect(g); g.connect(c.destination);
+            src.start(now);
+          } catch (_) {}
+        }
+
+        function playMerge(maxVal) {
+          const c = sfxCtx();
+          if (!c) return;
+          try {
+            const now = c.currentTime;
+            const lvl = Math.min(10, Math.max(1, Math.round(Math.log2(maxVal || 4))));
+            const base = 260 * Math.pow(1.075, lvl);
+            [1, 1.25, 1.5].forEach((r, idx) => {
+              const osc = c.createOscillator();
+              const g = c.createGain();
+              osc.type = idx === 0 ? 'triangle' : 'sine';
+              osc.frequency.setValueAtTime(base * r, now + idx * 0.014);
+              g.gain.setValueAtTime(0.001, now + idx * 0.014);
+              g.gain.linearRampToValueAtTime(0.09 / (idx + 1), now + idx * 0.014 + 0.014);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + 0.24 + idx * 0.03);
+              osc.connect(g); g.connect(c.destination);
+              osc.start(now + idx * 0.014);
+              osc.stop(now + 0.28 + idx * 0.03);
+            });
+          } catch (_) {}
+        }
+
+        function playCage32() {
+          const c = sfxCtx();
+          if (!c) return;
+          try {
+            const now = c.currentTime;
+            [880, 1174.66, 1318.5].forEach((f, i) => {
+              const osc = c.createOscillator();
+              const g = c.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, now + i * 0.055);
+              g.gain.setValueAtTime(0.001, now + i * 0.055);
+              g.gain.linearRampToValueAtTime(0.13, now + i * 0.055 + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.3);
+              osc.connect(g); g.connect(c.destination);
+              osc.start(now + i * 0.055);
+              osc.stop(now + i * 0.055 + 0.33);
+            });
+          } catch (_) {}
+        }
+
+        function playTruckHorn() {
+          const c = sfxCtx();
+          if (!c) return;
+          try {
+            const now = c.currentTime;
+            const flt = c.createBiquadFilter();
+            flt.type = 'lowpass';
+            flt.frequency.setValueAtTime(480, now);
+            flt.connect(c.destination);
+            [110, 138.6, 220].forEach((f, idx) => {
+              const osc = c.createOscillator();
+              const g = c.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(f, now);
+              osc.frequency.linearRampToValueAtTime(f * 0.98, now + 0.68);
+              g.gain.setValueAtTime(0.001, now);
+              g.gain.linearRampToValueAtTime(idx === 2 ? 0.045 : 0.11, now + 0.05);
+              g.gain.setValueAtTime(idx === 2 ? 0.04 : 0.1, now + 0.48);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 0.74);
+              osc.connect(g); g.connect(flt);
+              osc.start(now); osc.stop(now + 0.76);
+            });
+          } catch (_) {}
+        }
+
+        function playFanfare() {
+          const c = sfxCtx();
+          if (!c) return;
+          try {
+            const now = c.currentTime;
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+              const osc = c.createOscillator();
+              const g = c.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(f, now + i * 0.085);
+              g.gain.setValueAtTime(0.001, now + i * 0.085);
+              g.gain.linearRampToValueAtTime(0.14, now + i * 0.085 + 0.015);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.085 + 0.45);
+              osc.connect(g); g.connect(c.destination);
+              osc.start(now + i * 0.085);
+              osc.stop(now + i * 0.085 + 0.48);
+            });
+          } catch (_) {}
+        }
+
+        function playBerry() {
+          const c = sfxCtx();
+          if (!c) return;
+          try {
+            const now = c.currentTime;
+            [659.25, 880, 1174.66].forEach((f, i) => {
+              const osc = c.createOscillator();
+              const g = c.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, now + i * 0.05);
+              g.gain.setValueAtTime(0.001, now + i * 0.05);
+              g.gain.linearRampToValueAtTime(0.12, now + i * 0.05 + 0.01);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.24);
+              osc.connect(g); g.connect(c.destination);
+              osc.start(now + i * 0.05);
+              osc.stop(now + i * 0.05 + 0.27);
+            });
+          } catch (_) {}
+        }
+
+        function playPress() {
+          const c = sfxCtx();
+          if (!c) return;
+          try {
+            const now = c.currentTime;
+            const dur = 0.16;
+            const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 1.2) * 0.45;
+            const src = c.createBufferSource();
+            src.buffer = buf;
+            const flt = c.createBiquadFilter();
+            flt.type = 'lowpass';
+            flt.frequency.setValueAtTime(920, now);
+            flt.frequency.exponentialRampToValueAtTime(170, now + dur);
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.35, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            src.connect(flt); flt.connect(g); g.connect(c.destination);
+            src.start(now);
+          } catch (_) {}
+        }
+
+        function playClick() {
+          const c = sfxCtx();
+          if (!c) return;
+          try {
+            const now = c.currentTime;
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(740, now);
+            osc.frequency.exponentialRampToValueAtTime(420, now + 0.045);
+            g.gain.setValueAtTime(0.08, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.connect(g); g.connect(c.destination);
+            osc.start(now); osc.stop(now + 0.055);
+          } catch (_) {}
+        }
+
+        return {
+          onFirstInteraction, isSoundEnabled, isMusicEnabled, toggleSound, toggleMusic,
+          playSwipe, playMerge, playCage32, playTruckHorn, playFanfare, playBerry, playPress, playClick
+        };
+      })();
+
+      /* ========================================================================
+         4. ЧАСТИЦЫ, ИСКРЫ И ЗОЛОТОЙ САЛЮТ (CANVAS 2D)
+         ======================================================================== */
+      const ParticleFX = (() => {
+        const canvas = document.getElementById('fxCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let rafId = null;
+
+        function resize() {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+          canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function cellCenter(r, c) {
+          const rect = canvas.getBoundingClientRect();
+          const pad = 24;
+          return {
+            x: pad + (c + 0.5) * ((rect.width - pad * 2) / 4),
+            y: pad + (r + 0.5) * ((rect.height - pad * 2) / 4)
+          };
+        }
+
+        function burst(r, c, count, colors, speed = 4.2) {
+          const pos = cellCenter(r, c);
+          for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const v = (0.35 + Math.random() * 0.85) * speed;
+            particles.push({
+              x: pos.x, y: pos.y,
+              vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.8,
+              size: 2.8 + Math.random() * 4.2,
+              color: colors[i % colors.length],
+              alpha: 1, decay: 0.018 + Math.random() * 0.02,
+              gravity: 0.11, shape: Math.random() > 0.4 ? 'circle' : 'rect',
+              rot: Math.random() * Math.PI, vrot: (Math.random() - 0.5) * 0.25
+            });
+          }
+          startLoop();
+        }
+
+        function goldenSalute() {
+          const rect = canvas.getBoundingClientRect();
+          const colors = ['#FFB800', '#FFE066', '#FFFFFF', '#E60012', '#F59E0B'];
+          for (let wave = 0; wave < 4; wave++) {
+            setTimeout(() => {
+              const cx = rect.width * (0.2 + Math.random() * 0.6);
+              const cy = rect.height * (0.2 + Math.random() * 0.5);
+              for (let i = 0; i < 36; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const v = 1.6 + Math.random() * 5.4;
+                particles.push({
+                  x: cx, y: cy,
+                  vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.2,
+                  size: 3.2 + Math.random() * 4.6,
+                  color: colors[i % colors.length],
+                  alpha: 1, decay: 0.012 + Math.random() * 0.014,
+                  gravity: 0.08, shape: 'rect',
+                  rot: Math.random() * Math.PI, vrot: (Math.random() - 0.5) * 0.3
+                });
+              }
+              startLoop();
+            }, wave * 180);
+          }
+        }
+
+        function startLoop() {
+          if (rafId) return;
+          const tick = () => {
+            const rect = canvas.getBoundingClientRect();
+            ctx.clearRect(0, 0, rect.width, rect.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+              const p = particles[i];
+              p.x += p.vx; p.y += p.vy; p.vy += p.gravity;
+              p.vx *= 0.985; p.rot += p.vrot; p.alpha -= p.decay;
+              if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+              ctx.save();
+              ctx.globalAlpha = p.alpha;
+              ctx.fillStyle = p.color;
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              if (p.shape === 'circle') {
+                ctx.beginPath(); ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2); ctx.fill();
+              } else {
+                ctx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size * 0.65);
+              }
+              ctx.restore();
+            }
+            rafId = particles.length > 0 ? requestAnimationFrame(tick) : null;
+          };
+          rafId = requestAnimationFrame(tick);
+        }
+
+        window.addEventListener('resize', resize);
+        return { resize, burst, goldenSalute };
+      })();
+
+      /* ========================================================================
+         5. УПРАВЛЕНИЕ РЫСЬЮ (БЕЗ ПОВТОРЕНИЙ РЕПЛИК ПОДРЯД)
+         ======================================================================== */
+      const LynxUI = (() => {
+        const wrap = document.getElementById('lynxWrap');
+        const img = document.getElementById('lynxImg');
+        const fallback = document.getElementById('lynxFallback');
+        const bubble = document.getElementById('lynxBubble');
+        const bubbleText = document.getElementById('lynxBubbleText');
+
+        let currentMood = 'normal';
+        let happyTimer = null;
+        let bubbleTimer = null;
+        let lastQuote = '';
+        const quoteDecks = {};
+
+        function fallbackSVG(mood) {
+          const eyeColor = mood === 'panic' ? '#E60012' : '#FFB800';
+          const mouth = mood === 'happy'
+            ? '<path d="M24 41 Q32 49 40 41" stroke="#FFF" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+            : mood === 'panic'
+              ? '<ellipse cx="32" cy="43" rx="5" ry="6" fill="#E60012" stroke="#FFF" stroke-width="1.8"/>'
+              : '<path d="M26 42 Q32 45 38 42" stroke="#FFF" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+          return `
+            <svg viewBox="0 0 64 64" width="100%" height="100%">
+              <polygon points="12,24 18,6 28,18" fill="#D9822B"/>
+              <polygon points="52,24 46,6 36,18" fill="#D9822B"/>
+              <circle cx="32" cy="36" r="21" fill="#E59849"/>
+              <ellipse cx="32" cy="42" rx="12" ry="9" fill="#FFF3E0"/>
+              <circle cx="23" cy="32" r="3.2" fill="${eyeColor}"/>
+              <circle cx="41" cy="32" r="3.2" fill="${eyeColor}"/>
+              <circle cx="23" cy="32" r="1.4" fill="#111"/>
+              <circle cx="41" cy="32" r="1.4" fill="#111"/>
+              <polygon points="29,37 35,37 32,40" fill="#1A1D24"/>
+              ${mouth}
+            </svg>`;
+        }
+
+        function applyMood(mood) {
+          currentMood = mood;
+          wrap.classList.remove('lynx-normal', 'lynx-happy', 'lynx-panic');
+          wrap.classList.add('lynx-' + mood);
+          fallback.innerHTML = fallbackSVG(mood);
+          img.style.display = 'block';
+          fallback.style.display = 'none';
+          img.onerror = () => { img.style.display = 'none'; fallback.style.display = 'flex'; };
+          img.src = `lynx_${mood}.png`;
+        }
+
+        function say(text, duration = 2700) {
+          if (!text) return;
+          lastQuote = text;
+          bubbleText.textContent = text;
+          bubble.classList.add('show');
+          clearTimeout(bubbleTimer);
+          bubbleTimer = setTimeout(() => {
+            bubble.classList.remove('show');
+          }, duration);
+        }
+
+        /* Выбор реплики по механике колоды без повторов, пока не пройдут все фразы категории */
+        function sayCategory(cat, duration = 2700) {
+          const list = LYNX_QUOTES[cat];
+          if (!list || list.length === 0) return;
+
+          if (!quoteDecks[cat] || quoteDecks[cat].length === 0) {
+            const deck = [...list];
+            for (let i = deck.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            if (deck.length > 1 && deck[deck.length - 1] === lastQuote) {
+              [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
+            }
+            quoteDecks[cat] = deck;
+          }
+
+          const pick = quoteDecks[cat].pop();
+          say(pick, duration);
+        }
+
+        function triggerHappy(quoteCat = null) {
+          clearTimeout(happyTimer);
+          applyMood('happy');
+          if (quoteCat) sayCategory(quoteCat, 2800);
+          happyTimer = setTimeout(() => {
+            happyTimer = null;
+            updateBoardMood();
+          }, 2500);
+        }
+
+        function updateBoardMood() {
+          if (happyTimer) return;
+          const empty = countEmptyCells();
+          if (empty <= 2) {
+            if (currentMood !== 'panic') {
+              applyMood('panic');
+              sayCategory('panic', 2700);
+            }
+          } else if (currentMood !== 'normal') {
+            applyMood('normal');
+          }
+        }
+
+        return { applyMood, say, sayCategory, triggerHappy, updateBoardMood, fallbackSVG };
+      })();
+
+      /* ========================================================================
+         6. СОСТОЯНИЕ ИГРЫ, АЧИВОК И ПЛАНА СМЕНЫ
+         ======================================================================== */
+      const tilesLayer = document.getElementById('tilesLayer');
+      const floatFxLayer = document.getElementById('floatFxLayer');
+      const boardArea = document.getElementById('boardArea');
+      const scoreValEl = document.getElementById('scoreVal');
+      const bestValEl = document.getElementById('bestVal');
+      const scoreBoxEl = document.getElementById('scoreBox');
+      const mottoBar = document.getElementById('mottoBar');
+      const comboTag = document.getElementById('comboTag');
+      const modePill = document.getElementById('modePill');
+      const buffPill = document.getElementById('buffPill');
+      const buffMovesLeftEl = document.getElementById('buffMovesLeft');
+
+      const toolSwapBtn = document.getElementById('toolSwap');
+      const toolPressBtn = document.getElementById('toolPress');
+      const toolBerriesBtn = document.getElementById('toolBerries');
+      const badgeSwap = document.getElementById('badgeSwap');
+      const badgePress = document.getElementById('badgePress');
+      const badgeBerries = document.getElementById('badgeBerries');
+
+      const summaryModal = document.getElementById('summaryModal');
+      const achModal = document.getElementById('achModal');
+      const berriesModal = document.getElementById('berriesModal');
+      const confirmModal = document.getElementById('confirmModal');
+      const rulesModal = document.getElementById('rulesModal');
+      const swipeHint = document.getElementById('swipeHint');
+      const splashScreen = document.getElementById('splashScreen');
+      const splashStartBtn = document.getElementById('splashStartBtn');
+      const splashNewShiftBtn = document.getElementById('splashNewShiftBtn');
+      const splashBestVal = document.getElementById('splashBestVal');
+      const splashAchLbl = document.getElementById('splashAchLbl');
+      const splashAchVal = document.getElementById('splashAchVal');
+      const splashLynxImg = document.getElementById('splashLynxImg');
+      const splashLynxFallback = document.getElementById('splashLynxFallback');
+
+      let isSplashOpen = true;
+      let state = null;
+      let activeTool = null;
+      let swapFirstId = null;
+      let isAnimating = false;
+      let nextTileId = 1;
+      let movesSinceRegularQuote = 0;
+      let movesSinceComboQuote = 3;
+
+      /* ========================================================================
+         7. ДОСТИЖЕНИЯ, ПЛАН СМЕНЫ, СОХРАНЕНИЯ И ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+         ======================================================================== */
+      function loadAchievements() {
+        try {
+          const raw = localStorage.getItem(ACH_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              unlocked: parsed.unlocked && typeof parsed.unlocked === 'object' ? parsed.unlocked : {},
+              berriesUsed: parsed.berriesUsed && typeof parsed.berriesUsed === 'object' ? parsed.berriesUsed : {},
+              stats: {
+                maxScore: Number(parsed.stats && parsed.stats.maxScore) || 0,
+                missionsTotal: Number(parsed.stats && parsed.stats.missionsTotal) || 0,
+                pressTotal: Number(parsed.stats && parsed.stats.pressTotal) || 0,
+                swapTotal: Number(parsed.stats && parsed.stats.swapTotal) || 0
+              }
+            };
+          }
+        } catch (_) {}
+        return {
+          unlocked: {},
+          berriesUsed: {},
+          stats: { maxScore: 0, missionsTotal: 0, pressTotal: 0, swapTotal: 0 }
+        };
+      }
+
+      let achievements = loadAchievements();
+
+      function saveAchievements() {
+        try {
+          localStorage.setItem(ACH_KEY, JSON.stringify(achievements));
+        } catch (_) {}
+      }
+
+      function getUnlockedCount() {
+        return ACHIEVEMENTS_DEF.filter(d => !!achievements.unlocked[d.id]).length;
+      }
+
+      function unlockAchievement(id) {
+        if (achievements.unlocked[id]) return;
+        const def = ACHIEVEMENTS_DEF.find(d => d.id === id);
+        if (!def) return;
+        achievements.unlocked[id] = true;
+        saveAchievements();
+        AudioEngine.playFanfare();
+        vibrate([25, 35, 25]);
+        showToast(`🏆 Достижение: ${def.title}`, def.desc, '#FFB800', def.icon || '🏆');
+        if (achModal.classList.contains('open')) renderAchievementsModal();
+      }
+
+      function checkBoardAchievements() {
+        if (!state) return;
+        const bestKnown = Math.max(achievements.stats.maxScore || 0, state.score || 0, state.best || 0);
+        if (bestKnown > (achievements.stats.maxScore || 0)) {
+          achievements.stats.maxScore = bestKnown;
+          saveAchievements();
+        }
+        if (bestKnown >= 1000) unlockAchievement('score1000');
+
+        const trucks512 = state.tiles.filter(t => t.val === 512).length;
+        if (trucks512 >= 2) unlockAchievement('doubleTruck');
+      }
+
+      function grantToolCharge(toolKey) {
+        const cur = state.tools[toolKey] || 0;
+        if (cur < MAX_TOOL_CHARGES) {
+          state.tools[toolKey] = cur + 1;
+          return { granted: true, bonusPoints: 0 };
+        }
+        const bonusPoints = 150;
+        state.score += bonusPoints;
+        if (state.score > state.best) state.best = state.score;
+        return { granted: false, bonusPoints };
+      }
+
+      function randBerryInterval() {
+        return 20 + Math.floor(Math.random() * 6);
+      }
+
+      function generateMission(prevType = null) {
+        const templates = [
+          { type: 'merges', target: 15,  title: 'Сделай 15 слияний' },
+          { type: 'cage32', target: 3,   title: 'Собери 3 Кейджа (32)' },
+          { type: 'tile64', target: 2,   title: 'Собери 2 Поддона (64)' },
+          { type: 'score',  target: 800, title: 'Набери 800 очков' },
+          { type: 'combo',  target: 4,   title: 'Серия из 4 слияний подряд' }
+        ];
+        const pool = prevType ? templates.filter(t => t.type !== prevType) : templates;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        return { type: pick.type, target: pick.target, current: 0, title: pick.title };
+      }
+
+      function createFreshState() {
+        const best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0;
+        return {
+          tiles: [],
+          score: 0,
+          best,
+          tools: { swap: 2, press: 1 },
+          movesCount: 0,
+          movesUntilBerry: randBerryInterval(),
+          doubleScoreMoves: 0,
+          comboStreak: 0,
+          missionsDone: 0,
+          pressUsedShift: 0,
+          mission: generateMission(),
+          won2048Shown: false,
+          gameOver: false
+        };
+      }
+
+      function saveState() {
+        if (!state) return;
+        try {
+          localStorage.setItem(BEST_KEY, String(state.best));
+          const clean = {
+            ...state,
+            tiles: state.tiles.map(t => ({
+              id: t.id, val: t.val, r: t.r, c: t.c, berry: t.berry || null
+            }))
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+        } catch (_) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.tiles) || parsed.tiles.length === 0) return false;
+          const savedBest = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0;
+          state = {
+            tiles: parsed.tiles.map(t => ({
+              id: Number(t.id) || nextTileId++,
+              val: Number(t.val) || 2,
+              r: Number(t.r) || 0,
+              c: Number(t.c) || 0,
+              berry: t.berry || null
+            })),
+            score: Number(parsed.score) || 0,
+            best: Math.max(Number(parsed.best) || 0, savedBest),
+            tools: {
+              swap: Math.min(MAX_TOOL_CHARGES, Math.max(0, parsed.tools && parsed.tools.swap !== undefined ? Number(parsed.tools.swap) : 2)),
+              press: Math.min(MAX_TOOL_CHARGES, Math.max(0, parsed.tools && parsed.tools.press !== undefined ? Number(parsed.tools.press) : 1))
+            },
+            movesCount: Number(parsed.movesCount) || 0,
+            movesUntilBerry: parsed.movesUntilBerry !== undefined ? Number(parsed.movesUntilBerry) : randBerryInterval(),
+            doubleScoreMoves: Number(parsed.doubleScoreMoves) || 0,
+            comboStreak: Number(parsed.comboStreak) || 0,
+            missionsDone: Number(parsed.missionsDone) || 0,
+            pressUsedShift: Number(parsed.pressUsedShift) || 0,
+            mission: parsed.mission && parsed.mission.type ? parsed.mission : generateMission(),
+            won2048Shown: !!parsed.won2048Shown,
+            gameOver: !!parsed.gameOver
+          };
+          nextTileId = state.tiles.reduce((m, t) => Math.max(m, t.id), 0) + 1;
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function getGridMatrix() {
+        const g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+        for (const t of state.tiles) {
+          if (t.r >= 0 && t.r < GRID_SIZE && t.c >= 0 && t.c < GRID_SIZE) {
+            g[t.r][t.c] = t;
+          }
+        }
+        return g;
+      }
+
+      function countEmptyCells() {
+        if (!state) return GRID_SIZE * GRID_SIZE;
+        return Math.max(0, GRID_SIZE * GRID_SIZE - state.tiles.length);
+      }
+
+      function getMaxTileVal() {
+        if (!state || state.tiles.length === 0) return 2;
+        return state.tiles.reduce((m, t) => Math.max(m, t.val), 2);
+      }
+
+      function syncSwipeHint() {
+        if (!swipeHint) return;
+        const shouldShow = !isSplashOpen && state && state.score === 0 && state.movesCount === 0 && !state.gameOver;
+        swipeHint.classList.toggle('visible', shouldShow);
+      }
+
+      function hideSwipeHint() {
+        if (swipeHint) swipeHint.classList.remove('visible');
+      }
+
+      /* ========================================================================
+         8. ТОСТЫ, ВЫЛЕТАЮЩИЕ ЦИФРЫ ОЧКОВ, HUD И ПЛАН СМЕНЫ
+         ======================================================================== */
+      function showToast(title, desc, color = '#FFB800', icon = '★') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.style.borderColor = color;
+        el.innerHTML = `
+          <div class="toast-icon" style="background:${color}25; border:1px solid ${color}">${icon}</div>
+          <div>
+            <div class="toast-title">${title}</div>
+            ${desc ? `<div class="toast-desc">${desc}</div>` : ''}
+          </div>
+        `;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.classList.add('out');
+          setTimeout(() => el.remove(), 250);
+        }, 3000);
+      }
+      /* Вылетающие вверх полупрозрачные цифры очков (+32, +128, COMBO ×2!, Ягоды) с зависанием 1.65s */
+      function spawnFloatingScore(r, c, text, variant = '') {
+        const el = document.createElement('div');
+        const cls = variant === true ? 'combo' : (variant || '');
+        el.className = 'merge-float-text' + (cls ? ' ' + cls : '');
+        el.textContent = text;
+        el.style.left = `${(c + 0.5) * 25}%`;
+        el.style.top  = `${(r + 0.35) * 25}%`;
+        floatFxLayer.appendChild(el);
+        setTimeout(() => el.remove(), 1700);
+      }
+
+      function getComboMultiplier() {
+        if (state.comboStreak >= 5) return 2;
+        if (state.comboStreak >= 3) return 1.5;
+        return 1;
+      }
+
+      function updateMissionProgress(ev) {
+        const m = state.mission;
+        if (!m) return;
+        if (m.type === 'merges' && ev.mergeCount > 0) m.current += ev.mergeCount;
+        if (m.type === 'cage32' && ev.cage32Count > 0) m.current += ev.cage32Count;
+        if (m.type === 'tile64' && ev.tile64Count > 0) m.current += ev.tile64Count;
+        if (m.type === 'score' && ev.gained > 0) m.current += ev.gained;
+        if (m.type === 'combo') m.current = Math.max(m.current, state.comboStreak);
+
+        if (m.current >= m.target) {
+          state.missionsDone += 1;
+          achievements.stats.missionsTotal = (achievements.stats.missionsTotal || 0) + 1;
+          saveAchievements();
+          if (achievements.stats.missionsTotal >= 3) unlockAchievement('missions3');
+
+          AudioEngine.playBerry();
+          vibrate([20, 30, 20]);
+
+          if (state.missionsDone % 2 === 0) {
+            const toolKeys = ['swap', 'press'];
+            const toolNames = { swap: 'Рохля', press: 'Пресс' };
+            const rewardKey = toolKeys[Math.floor(Math.random() * toolKeys.length)];
+            const res = grantToolCharge(rewardKey);
+            if (res.granted) {
+              showToast('📋 План смены выполнен!', `Награда: +1 заряд «${toolNames[rewardKey]}»`, '#22C55E', '✅');
+            } else {
+              showToast('📋 План смены выполнен!', `«${toolNames[rewardKey]}» на максимуме (3/3): +${res.bonusPoints} очков!`, '#FFB800', '✅');
+            }
+          } else {
+            state.score += 250;
+            if (state.score > state.best) state.best = state.score;
+            showToast('📋 План смены выполнен!', 'Награда: +250 бонусных очков!', '#22C55E', '✅');
+          }
+
+          checkBoardAchievements();
+          state.mission = generateMission(m.type);
+        }
+      }
+
+      function updateHUD() {
+        scoreValEl.textContent = state.score.toLocaleString('ru-RU');
+        bestValEl.textContent = state.best.toLocaleString('ru-RU');
+
+        const comboMult = getComboMultiplier();
+        if (comboMult > 1) {
+          mottoBar.classList.add('combo-hot');
+          comboTag.textContent = `×${comboMult}`;
+        } else {
+          mottoBar.classList.remove('combo-hot');
+        }
+
+        if (state.doubleScoreMoves > 0) {
+          scoreBoxEl.classList.add('double-active');
+          buffPill.classList.add('active');
+          buffMovesLeftEl.textContent = state.doubleScoreMoves;
+          badgeBerries.textContent = '×2';
+        } else {
+          scoreBoxEl.classList.remove('double-active');
+          buffPill.classList.remove('active');
+          badgeBerries.textContent = '4';
+        }
+
+        const m = state.mission;
+        document.getElementById('missionTitle').textContent = m.title;
+        const shownCur = Math.min(m.current, m.target);
+        document.getElementById('missionProgress').textContent = `${shownCur}/${m.target}`;
+        document.getElementById('missionFill').style.width = `${Math.min(100, (shownCur / m.target) * 100)}%`;
+
+        badgeSwap.textContent = state.tools.swap;
+        badgePress.textContent = state.tools.press;
+        badgeSwap.classList.toggle('zero', state.tools.swap <= 0);
+        badgePress.classList.toggle('zero', state.tools.press <= 0);
+
+        toolSwapBtn.disabled = state.tools.swap <= 0 || state.tiles.length < 2 || state.gameOver;
+        toolPressBtn.disabled = state.tools.press <= 0 || state.gameOver;
+        toolSwapBtn.classList.toggle('active', activeTool === 'swap');
+        toolPressBtn.classList.toggle('press-active', activeTool === 'press');
+
+        if (activeTool === 'swap') {
+          modePill.className = 'mode-pill active';
+          modePill.textContent = swapFirstId ? 'Рохля: выберите соседнюю плитку' : 'Рохля: выберите 1-ю плитку';
+        } else if (activeTool === 'press') {
+          modePill.className = 'mode-pill active press-mode';
+          modePill.textContent = 'Пресс: нажмите на груз 2, 4 или 8';
+        } else {
+          modePill.className = 'mode-pill';
+        }
+
+        // Состояние кнопок Музыки и Звука
+        const sOn = AudioEngine.isSoundEnabled();
+        const mOn = AudioEngine.isMusicEnabled();
+        document.getElementById('soundIcon').textContent = sOn ? '🔊' : '🔇';
+        document.getElementById('soundBtn').classList.toggle('muted', !sOn);
+        document.getElementById('musicBtn').classList.toggle('muted', !mOn);
+        document.getElementById('musicBtn').classList.toggle('music-on', mOn);
+      }
+
+      /* ========================================================================
+         9. РЕНДЕРИНГ ПЛИТОК НА ПОЛЕ
+         ======================================================================== */
+      function tileClassForVal(val) {
+        return val <= 2048 ? `tile-v-${val}` : 'tile-v-super';
+      }
+
+      /* Объёмный глянцевый 3D SVG-значок Ягоды с бликом и зелёным листиком */
+      function berrySVG(type, uid) {
+        const palettes = {
+          blue:   { hi: '#BAE6FD', mid: '#0EA5E9', lo: '#0369A1', rim: '#E0F2FE' },
+          green:  { hi: '#BBF7D0', mid: '#22C55E', lo: '#15803D', rim: '#DCFCE7' },
+          pink:   { hi: '#FBCFE8', mid: '#EC4899', lo: '#9D174D', rim: '#FCE7F3' },
+          yellow: { hi: '#FEF08A', mid: '#EAB308', lo: '#A16207', rim: '#FEF9C3' }
+        };
+        const p = palettes[type] || palettes.blue;
+        const gid = `bg_${type}_${uid}`;
+        return `
+          <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="${gid}" cx="34%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="${p.hi}"/>
+                <stop offset="48%" stop-color="${p.mid}"/>
+                <stop offset="100%" stop-color="${p.lo}"/>
+              </radialGradient>
+            </defs>
+            <!-- Крошечный зелёный листик и черенок сверху -->
+            <path d="M16 7.5 C16 4.5, 19.5 2.5, 23 3.5 C21.5 6.8, 18.8 8.2, 16 7.5 Z" fill="#4ADE80" stroke="#14532D" stroke-width="1" stroke-linejoin="round"/>
+            <path d="M15.6 7.8 C13.5 5.2, 11 4.8, 9.8 6 C11.5 7.8, 13.6 8.5, 15.6 7.8 Z" fill="#22C55E" stroke="#14532D" stroke-width="0.9" stroke-linejoin="round"/>
+            <!-- Объёмная глянцевая ягода -->
+            <circle cx="16" cy="18.2" r="10.2" fill="url(#${gid})" stroke="${p.rim}" stroke-width="1.6"/>
+            <!-- Верхний световой блик -->
+            <ellipse cx="12.6" cy="14.2" rx="3.8" ry="2.2" transform="rotate(-28 12.6 14.2)" fill="rgba(255,255,255,0.72)"/>
+            <circle cx="19.6" cy="22.4" r="1.4" fill="rgba(255,255,255,0.32)"/>
+          </svg>
+        `;
+      }
+
+      function createTileElement(tile, extraClass = '') {
+        const el = document.createElement('div');
+        el.className = `tile ${tileClassForVal(tile.val)} ${extraClass}`.trim();
+        el.dataset.id = String(tile.id);
+        el.style.setProperty('--r', tile.r);
+        el.style.setProperty('--c', tile.c);
+
+        const spriteFile = tile.val <= 2048 ? `tile_${tile.val}.png` : 'tile_2048.png';
+        const berryHtml = tile.berry
+          ? `<div class="berry-badge ${tile.berry}" title="${BERRY_TYPES[tile.berry].name}">${berrySVG(tile.berry, tile.id)}</div>`
+          : '';
+
+        el.innerHTML = `
+          <div class="tile-inner">
+            ${berryHtml}
+            <img class="tile-sprite" src="${spriteFile}" alt="${tile.val}" draggable="false" />
+            <div class="tile-fallback">${tile.val}</div>
+            <span class="tile-num">${tile.val}</span>
+          </div>
+        `;
+
+        const img = el.querySelector('.tile-sprite');
+        const inner = el.querySelector('.tile-inner');
+        img.onerror = () => inner.classList.add('img-failed');
+
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          AudioEngine.onFirstInteraction();
+          handleTileClick(tile.id);
+        });
+        return el;
+      }
+
+      function renderAllTiles(newIds = new Set(), mergedIds = new Set(), ghosts = []) {
+        tilesLayer.innerHTML = '';
+
+        for (const g of ghosts) {
+          const gel = createTileElement(g.fromTile, 'merging-ghost');
+          tilesLayer.appendChild(gel);
+          requestAnimationFrame(() => {
+            gel.style.setProperty('--r', g.toR);
+            gel.style.setProperty('--c', g.toC);
+          });
+          setTimeout(() => gel.remove(), 140);
+        }
+
+        const firstTile = swapFirstId ? state.tiles.find(t => t.id === swapFirstId) : null;
+
+        for (const t of state.tiles) {
+          let extra = '';
+          if (newIds.has(t.id)) extra += ' is-new';
+          if (mergedIds.has(t.id)) extra += ' is-merged';
+
+          if (activeTool === 'swap') {
+            extra += ' selectable';
+            if (t.id === swapFirstId) extra += ' swap-selected';
+            else if (firstTile && Math.abs(t.r - firstTile.r) + Math.abs(t.c - firstTile.c) === 1) extra += ' swap-neighbor';
+          } else if (activeTool === 'press') {
+            extra += t.val <= 8 ? ' selectable press-target' : ' dimmed';
+          }
+
+          const el = createTileElement(t, extra);
+          if (t._prevR !== undefined && (t._prevR !== t.r || t._prevC !== t.c)) {
+            el.style.setProperty('--r', t._prevR);
+            el.style.setProperty('--c', t._prevC);
+            tilesLayer.appendChild(el);
+            requestAnimationFrame(() => {
+              el.style.setProperty('--r', t.r);
+              el.style.setProperty('--c', t.c);
+            });
+          } else {
+            tilesLayer.appendChild(el);
+          }
+          delete t._prevR;
+          delete t._prevC;
+        }
+      }
+
+      /* ========================================================================
+         10. СПАВН ПЛИТКИ И МЕХАНИКА 4 ЯГОД
+         ======================================================================== */
+      function spawnTile(allowBerry = true) {
+        const grid = getGridMatrix();
+        const empty = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!grid[r][c]) empty.push({ r, c });
+          }
+        }
+        if (empty.length === 0) return null;
+
+        const spot = empty[Math.floor(Math.random() * empty.length)];
+        const val = Math.random() < 0.9 ? 2 : 4;
+        let berry = null;
+
+        if (allowBerry && state.movesUntilBerry <= 0) {
+          const keys = Object.keys(BERRY_TYPES);
+          berry = keys[Math.floor(Math.random() * keys.length)];
+          state.movesUntilBerry = randBerryInterval();
+        }
+
+        const tile = { id: nextTileId++, val, r: spot.r, c: spot.c, berry };
+        state.tiles.push(tile);
+        return tile;
+      }
+
+      function activateBerry(berryType, r, c) {
+        const info = BERRY_TYPES[berryType];
+        if (!info) return;
+        AudioEngine.playBerry();
+        vibrate([15, 25, 20]);
+        ParticleFX.burst(r, c, 20, [info.color, '#FFFFFF', '#FFB800'], 4.5);
+        let toastDesc = info.desc;
+        const shortLabels = { blue: '×2 ОЧКИ!', green: '+1 ЗАРЯД!', pink: 'АПГРЕЙД!', yellow: 'ОЧИСТКА!' };
+
+        achievements.berriesUsed[berryType] = true;
+        saveAchievements();
+        if (Object.keys(achievements.berriesUsed).length >= 4) {
+          unlockAchievement('vitamins');
+        }
+
+        if (berryType === 'blue') {
+          state.doubleScoreMoves += 5;
+        } else if (berryType === 'green') {
+          const rSwap = grantToolCharge('swap');
+          const rPress = grantToolCharge('press');
+          const extraPts = rSwap.bonusPoints + rPress.bonusPoints;
+          if (!rSwap.granted && !rPress.granted) {
+            toastDesc = `Инструменты на максимуме (3/3): +${extraPts} очков!`;
+          } else if (!rSwap.granted) {
+            toastDesc = `+1 «Пресс» и +${extraPts} очков («Рохля» 3/3)!`;
+          } else if (!rPress.granted) {
+            toastDesc = `+1 «Рохля» и +${extraPts} очков («Пресс» 3/3)!`;
+          }
+        } else if (berryType === 'pink') {
+          const small = state.tiles.filter(t => t.val <= 32);
+          const pool = small.length > 0 ? small : state.tiles;
+          if (pool.length > 0) {
+            const target = pool[Math.floor(Math.random() * pool.length)];
+            target.val *= 2;
+            ParticleFX.burst(target.r, target.c, 16, ['#F472B6', '#FFFFFF'], 3.8);
+          }
+        } else if (berryType === 'yellow') {
+          const sorted = [...state.tiles].sort((a, b) => a.val - b.val);
+          const toRemove = sorted.slice(0, Math.min(2, Math.max(0, state.tiles.length - 1)));
+          for (const rem of toRemove) {
+            ParticleFX.burst(rem.r, rem.c, 14, ['#FACC15', '#FFFFFF'], 3.5);
+            state.tiles = state.tiles.filter(t => t.id !== rem.id);
+          }
+        }
+
+        showToast(info.name, toastDesc, info.color, info.icon);
+        spawnFloatingScore(r, c, `${info.icon} ${shortLabels[berryType] || 'ЯГОДЫ!'}`, 'berry');
+      }
+
+      /* ========================================================================
+         11. ОСНОВНАЯ ЛОГИКА ХОДА 2048
+         ======================================================================== */
+      function canMoveAny() {
+        if (state.tiles.length < GRID_SIZE * GRID_SIZE) return true;
+        const g = getGridMatrix();
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const v = g[r][c].val;
+            if (r + 1 < GRID_SIZE && g[r + 1][c].val === v) return true;
+            if (c + 1 < GRID_SIZE && g[r][c + 1].val === v) return true;
+          }
+        }
+        return false;
+      }
+
+      function move(dir) {
+        AudioEngine.onFirstInteraction();
+        if (isSplashOpen || isAnimating || state.gameOver) return;
+        if (summaryModal.classList.contains('open') ||
+            achModal.classList.contains('open') ||
+            berriesModal.classList.contains('open') ||
+            confirmModal.classList.contains('open') ||
+            rulesModal.classList.contains('open')) return;
+
+        hideSwipeHint();
+
+        if (activeTool) cancelToolMode();
+
+        const vectors = {
+          up:    { dr: -1, dc: 0 },
+          down:  { dr: 1,  dc: 0 },
+          left:  { dr: 0,  dc: -1 },
+          right: { dr: 0,  dc: 1 }
+        };
+        const vec = vectors[dir];
+        if (!vec) return;
+
+        const rows = [0, 1, 2, 3];
+        const cols = [0, 1, 2, 3];
+        if (vec.dr === 1) rows.reverse();
+        if (vec.dc === 1) cols.reverse();
+
+        const grid = getGridMatrix();
+        const mergedPositions = new Set();
+        const mergedIds = new Set();
+        const mergeEvents = [];
+        const ghosts = [];
+        const triggeredBerries = [];
+
+        let moved = false;
+        let gainedScore = 0;
+        let mergeCount = 0;
+        let maxMergedVal = 0;
+        let cage32Count = 0;
+        let tile64Count = 0;
+        let hit64 = false;
+        let hit128 = false;
+        let hit512 = false;
+        let hit1024 = false;
+        let hit2048 = false;
+
+        for (const t of state.tiles) { t._prevR = t.r; t._prevC = t.c; }
+
+        for (const r of rows) {
+          for (const c of cols) {
+            const tile = grid[r][c];
+            if (!tile) continue;
+
+            let nr = r, nc = c;
+            while (true) {
+              const tr = nr + vec.dr, tc = nc + vec.dc;
+              if (tr < 0 || tr >= GRID_SIZE || tc < 0 || tc >= GRID_SIZE || grid[tr][tc]) break;
+              nr = tr; nc = tc;
+            }
+
+            const nextR = nr + vec.dr, nextC = nc + vec.dc;
+            const target = (nextR >= 0 && nextR < GRID_SIZE && nextC >= 0 && nextC < GRID_SIZE)
+              ? grid[nextR][nextC] : null;
+
+            if (target && target.val === tile.val && !mergedPositions.has(`${nextR},${nextC}`)) {
+              moved = true;
+              mergeCount++;
+              const newVal = tile.val * 2;
+              gainedScore += newVal;
+              if (newVal > maxMergedVal) maxMergedVal = newVal;
+              if (newVal === 32) cage32Count++;
+              if (newVal === 64) { hit64 = true; tile64Count++; }
+              if (newVal === 128) hit128 = true;
+              if (newVal === 512) hit512 = true;
+              if (newVal === 1024) hit1024 = true;
+              if (newVal === 2048) hit2048 = true;
+
+              mergeEvents.push({ r: nextR, c: nextC, val: newVal });
+
+              if (tile.berry) triggeredBerries.push({ type: tile.berry, r: nextR, c: nextC });
+              if (target.berry) triggeredBerries.push({ type: target.berry, r: nextR, c: nextC });
+
+              ghosts.push({ fromTile: { ...tile }, toR: nextR, toC: nextC });
+              ghosts.push({ fromTile: { ...target }, toR: nextR, toC: nextC });
+
+              grid[r][c] = null;
+              const mergedTile = { id: nextTileId++, val: newVal, r: nextR, c: nextC, berry: null };
+              grid[nextR][nextC] = mergedTile;
+              mergedPositions.add(`${nextR},${nextC}`);
+              mergedIds.add(mergedTile.id);
+
+              if (newVal === 64) {
+                ParticleFX.burst(nextR, nextC, 16, ['#38BDF8', '#FFFFFF', '#0EA5E9'], 3.8);
+              } else if (newVal === 128) {
+                ParticleFX.burst(nextR, nextC, 22, ['#60A5FA', '#FFB800', '#FFFFFF'], 4.4);
+              } else if (newVal === 512) {
+                ParticleFX.burst(nextR, nextC, 30, ['#F472B6', '#FFB800', '#E60012', '#FFFFFF'], 5.2);
+              } else if (newVal >= 1024 && newVal !== 2048) {
+                ParticleFX.burst(nextR, nextC, 28, ['#34D399', '#FFB800', '#FFFFFF'], 5.0);
+              }
+            } else if (nr !== r || nc !== c) {
+              moved = true;
+              grid[r][c] = null;
+              tile.r = nr; tile.c = nc;
+              grid[nr][nc] = tile;
+            }
+          }
+        }
+
+        if (!moved) {
+          for (const t of state.tiles) { delete t._prevR; delete t._prevC; }
+          return;
+        }
+
+        const updatedTiles = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (grid[r][c]) updatedTiles.push(grid[r][c]);
+          }
+        }
+        state.tiles = updatedTiles;
+
+        if (mergeCount > 0) state.comboStreak += 1;
+        else state.comboStreak = 0;
+
+        const berryMult = state.doubleScoreMoves > 0 ? 2 : 1;
+        const comboMult = getComboMultiplier();
+        const totalMult = berryMult * comboMult;
+        const finalGain = Math.round(gainedScore * totalMult);
+        state.score += finalGain;
+        if (state.score > state.best) state.best = state.score;
+
+        // Вылетающие цифры очков (+32, +128, COMBO ×2!) прямо над местами слияний
+        for (const me of mergeEvents) {
+          const pts = Math.round(me.val * totalMult);
+          spawnFloatingScore(me.r, me.c, `+${pts}`, false);
+        }
+        if (mergeEvents.length > 0 && comboMult > 1) {
+          const top = mergeEvents[mergeEvents.length - 1];
+          setTimeout(() => {
+            spawnFloatingScore(Math.max(0, top.r - 0.35), top.c, `COMBO ×${comboMult}!`, true);
+          }, 90);
+        }
+
+        state.movesCount += 1;
+        state.movesUntilBerry -= 1;
+        movesSinceComboQuote += 1;
+        if (state.doubleScoreMoves > 0) state.doubleScoreMoves -= 1;
+
+        // Звуки и виброотклик
+        AudioEngine.playSwipe();
+        if (mergeCount > 0) {
+          vibrate(mergeCount >= 2 || maxMergedVal >= 32 ? 22 : 10);
+          if (hit2048) {
+            AudioEngine.playFanfare();
+            ParticleFX.goldenSalute();
+          } else if (hit512) {
+            AudioEngine.playTruckHorn();
+          } else if (cage32Count > 0) {
+            AudioEngine.playCage32();
+          } else {
+            AudioEngine.playMerge(maxMergedVal);
+          }
+        }
+
+        // Проверка ачивок
+        if (cage32Count > 0) unlockAchievement('cage32');
+        if (hit64) unlockAchievement('pallet64');
+        if (hit128) unlockAchievement('cold128');
+        if (hit512) unlockAchievement('sitrak512');
+        if (hit2048) unlockAchievement('legend2048');
+        if (mergeCount >= 3) unlockAchievement('comboMaster');
+
+        // Приоритетные реакции и реплики Рыси (с антиповтором)
+        if (hit2048) {
+          LynxUI.triggerHappy('tile2048');
+          movesSinceRegularQuote = 0;
+        } else if (hit1024) {
+          LynxUI.triggerHappy('tile1024');
+          movesSinceRegularQuote = 0;
+        } else if (hit512) {
+          LynxUI.triggerHappy('tile512');
+          movesSinceRegularQuote = 0;
+        } else if (hit128) {
+          LynxUI.triggerHappy('tile128');
+          movesSinceRegularQuote = 0;
+        } else if (hit64) {
+          LynxUI.triggerHappy('tile64');
+          movesSinceRegularQuote = 0;
+        } else if (cage32Count > 0) {
+          LynxUI.triggerHappy('tile32');
+          movesSinceRegularQuote = 0;
+        } else if (triggeredBerries.length > 0) {
+          LynxUI.triggerHappy('berry');
+          movesSinceRegularQuote = 0;
+        } else if (comboMult > 1 || mergeCount >= 2) {
+          if (movesSinceComboQuote >= 3) {
+            LynxUI.triggerHappy('combo');
+            movesSinceComboQuote = 0;
+            movesSinceRegularQuote = 0;
+          } else {
+            LynxUI.triggerHappy(null);
+          }
+        } else if (mergeCount > 0) {
+          movesSinceRegularQuote++;
+          if (movesSinceRegularQuote >= 4 + Math.floor(Math.random() * 2)) {
+            LynxUI.sayCategory('regular', 2500);
+            movesSinceRegularQuote = 0;
+          }
+        }
+
+        // Активация ягод
+        for (const b of triggeredBerries) activateBerry(b.type, b.r, b.c);
+
+        // Проверка накопительных и полевых ачивок (1000 очков, 2 фуры SITRAK)
+        checkBoardAchievements();
+
+        // Обновление плана смены
+        updateMissionProgress({ mergeCount, cage32Count, tile64Count, gained: finalGain });
+
+        // Спавн новой плитки
+        const spawned = spawnTile(true);
+        const newIds = new Set();
+        if (spawned) newIds.add(spawned.id);
+
+        isAnimating = true;
+        renderAllTiles(newIds, mergedIds, ghosts);
+        updateHUD();
+        LynxUI.updateBoardMood();
+        saveState();
+
+        setTimeout(() => {
+          isAnimating = false;
+          if (hit2048 && !state.won2048Shown) {
+            state.won2048Shown = true;
+            saveState();
+            openSummaryModal(true);
+            return;
+          }
+          if (!canMoveAny()) {
+            state.gameOver = true;
+            saveState();
+            openSummaryModal(false);
+          }
+        }, 150);
+      }
+
+      /* ========================================================================
+         12. ТАКТИЧЕСКИЕ ИНСТРУМЕНТЫ (РОХЛЯ, ПРЕСС, ЯГОДЫ)
+         ======================================================================== */
+      function cancelToolMode() {
+        activeTool = null;
+        swapFirstId = null;
+        updateHUD();
+        renderAllTiles();
+      }
+
+      toolSwapBtn.addEventListener('click', () => {
+        AudioEngine.onFirstInteraction();
+        if (state.tools.swap <= 0 || state.tiles.length < 2 || state.gameOver) return;
+        AudioEngine.playClick();
+        if (activeTool === 'swap') { cancelToolMode(); return; }
+        activeTool = 'swap';
+        swapFirstId = null;
+        updateHUD();
+        renderAllTiles();
+      });
+
+      toolPressBtn.addEventListener('click', () => {
+        AudioEngine.onFirstInteraction();
+        if (state.tools.press <= 0 || state.gameOver) return;
+        AudioEngine.playClick();
+        if (activeTool === 'press') { cancelToolMode(); return; }
+        if (!state.tiles.some(t => t.val <= 8)) {
+          showToast('Пресс не нужен', 'На поле нет коробок 2, 4 или 8.', '#E60012', '♻️');
+          return;
+        }
+        activeTool = 'press';
+        swapFirstId = null;
+        updateHUD();
+        renderAllTiles();
+      });
+
+      toolBerriesBtn.addEventListener('click', () => {
+        AudioEngine.onFirstInteraction();
+        AudioEngine.playClick();
+        berriesModal.classList.add('open');
+      });
+
+      document.getElementById('closeBerriesBtn').addEventListener('click', () => {
+        AudioEngine.playClick();
+        berriesModal.classList.remove('open');
+      });
+      berriesModal.addEventListener('click', (e) => {
+        if (e.target === berriesModal) berriesModal.classList.remove('open');
+      });
+
+      function handleTileClick(tileId) {
+        if (!activeTool) return;
+        const tile = state.tiles.find(t => t.id === tileId);
+        if (!tile) return;
+
+        if (activeTool === 'swap') {
+          if (!swapFirstId || swapFirstId === tileId) {
+            swapFirstId = swapFirstId === tileId ? null : tileId;
+            AudioEngine.playClick();
+            updateHUD(); renderAllTiles();
+            return;
+          }
+          const first = state.tiles.find(t => t.id === swapFirstId);
+          if (!first || Math.abs(first.r - tile.r) + Math.abs(first.c - tile.c) !== 1) {
+            swapFirstId = tileId;
+            AudioEngine.playClick();
+            updateHUD(); renderAllTiles();
+            return;
+          }
+          first._prevR = first.r; first._prevC = first.c;
+          tile._prevR = tile.r;   tile._prevC = tile.c;
+          const tr = first.r, tc = first.c;
+          first.r = tile.r; first.c = tile.c;
+          tile.r = tr;      tile.c = tc;
+
+          state.tools.swap -= 1;
+          activeTool = null; swapFirstId = null;
+          achievements.stats.swapTotal = (achievements.stats.swapTotal || 0) + 1;
+          saveAchievements();
+          if (achievements.stats.swapTotal >= 4) unlockAchievement('swapMaster');
+
+          AudioEngine.playMerge(16);
+          vibrate(18);
+          LynxUI.sayCategory('swap', 2500);
+          renderAllTiles(); updateHUD(); saveState();
+        } else if (activeTool === 'press') {
+          if (tile.val > 8) {
+            showToast('Крупный груз!', 'Пресс сминает только плитки 2, 4 или 8.', '#E60012', '♻️');
+            return;
+          }
+          const bonus = tile.val * 15 * (state.doubleScoreMoves > 0 ? 2 : 1);
+          state.score += bonus;
+          if (state.score > state.best) state.best = state.score;
+          spawnFloatingScore(tile.r, tile.c, `БОНУС +${bonus}`, 'combo');
+
+          ParticleFX.burst(tile.r, tile.c, 22, ['#C49A6C', '#F59E0B', '#E60012', '#FFFFFF'], 4.3);
+          state.tiles = state.tiles.filter(t => t.id !== tile.id);
+          state.tools.press -= 1;
+          state.pressUsedShift += 1;
+          achievements.stats.pressTotal = (achievements.stats.pressTotal || 0) + 1;
+          saveAchievements();
+          activeTool = null;
+
+          AudioEngine.playPress();
+          vibrate(25);
+          showToast('Картон спрессован!', `+${bonus} бонусных очков за вторсырьё.`, '#FFB800', '♻️');
+          LynxUI.sayCategory('press', 2600);
+
+          if (achievements.stats.pressTotal >= 5) unlockAchievement('cleanZone');
+          checkBoardAchievements();
+
+          renderAllTiles(); updateHUD(); LynxUI.updateBoardMood(); saveState();
+        }
+      }
+
+      /* ========================================================================
+         13. ОКНО АЧИВОК 🏆 (РАНГИ, ПРОГРЕСС-БАРЫ) И «ИТОГИ СМЕНЫ»
+         ======================================================================== */
+      function getAchProgress(def) {
+        if (!def.progressType) return null;
+        const isUnl = !!achievements.unlocked[def.id];
+        let cur = 0;
+        if (def.progressType === 'score') {
+          cur = Math.max(achievements.stats.maxScore || 0, state ? state.score : 0, state ? state.best : 0);
+        } else if (def.progressType === 'missions') {
+          cur = Math.max(achievements.stats.missionsTotal || 0, state ? state.missionsDone : 0);
+        } else if (def.progressType === 'press') {
+          cur = Math.max(achievements.stats.pressTotal || 0, state ? state.pressUsedShift : 0);
+        } else if (def.progressType === 'swap') {
+          cur = achievements.stats.swapTotal || 0;
+        } else if (def.progressType === 'berries') {
+          cur = Object.keys(achievements.berriesUsed || {}).length;
+        }
+        if (isUnl) cur = def.target;
+        return { current: Math.min(cur, def.target), target: def.target };
+      }
+
+      function renderAchievementsModal() {
+        const list = document.getElementById('achList');
+        list.innerHTML = '';
+
+        const unlockedCount = getUnlockedCount();
+        const totalCount = ACHIEVEMENTS_DEF.length;
+        const rankName = getCareerRank(unlockedCount);
+
+        document.getElementById('achCounter').textContent = `${unlockedCount} / ${totalCount}`;
+        document.getElementById('achRankName').textContent = rankName;
+        document.getElementById('achRankCount').textContent = `${unlockedCount} / ${totalCount}`;
+        document.getElementById('achOverallFill').style.width = `${Math.round((unlockedCount / totalCount) * 100)}%`;
+
+        const tiers = [
+          { key: 'bronze', label: '🥉 Бронза' },
+          { key: 'silver', label: '🥈 Серебро' },
+          { key: 'gold',   label: '🥇 Золото' }
+        ];
+
+        for (const tier of tiers) {
+          const head = document.createElement('div');
+          head.className = `ach-tier-head ${tier.key}`;
+          head.textContent = tier.label;
+          list.appendChild(head);
+
+          const items = ACHIEVEMENTS_DEF.filter(d => d.tier === tier.key);
+          for (const def of items) {
+            const isUnl = !!achievements.unlocked[def.id];
+
+            const card = document.createElement('div');
+            card.className = `ach-card ${isUnl ? 'unlocked' : 'locked'}`;
+
+            const icoHtml = def.sprite
+              ? `<img src="${def.sprite}" alt="${def.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><span class="ach-ico-fb">${def.fallbackNum || def.icon}</span>`
+              : `<span>${def.icon}</span>`;
+
+            let extraHtml = '';
+            if (def.progressType === 'berries') {
+              const bList = [
+                { key: 'blue',   ico: '🫐', title: 'Финансы' },
+                { key: 'green',  ico: '🍏', title: 'Здоровье' },
+                { key: 'pink',   ico: '🍓', title: 'Профессия' },
+                { key: 'yellow', ico: '🍋', title: 'Социум' }
+              ];
+              extraHtml = `<div class="ach-berry-dots">` +
+                bList.map(b => {
+                  const lit = isUnl || !!achievements.berriesUsed[b.key];
+                  return `<span class="ach-berry-dot ${b.key} ${lit ? 'lit' : ''}" title="${b.title}">${b.ico}</span>`;
+                }).join('') +
+                `</div>`;
+            } else {
+              const prog = getAchProgress(def);
+              if (prog) {
+                const pct = Math.min(100, Math.round((prog.current / prog.target) * 100));
+                extraHtml = `
+                  <div class="ach-prog-wrap">
+                    <div class="ach-prog-track"><div class="ach-prog-fill" style="width:${pct}%"></div></div>
+                    <div class="ach-prog-txt">${prog.current.toLocaleString('ru-RU')} / ${prog.target.toLocaleString('ru-RU')}</div>
+                  </div>
+                `;
+              }
+            }
+
+            const statusBadge = isUnl
+              ? `<span class="ach-claimed-pill">Открыто ✓</span>`
+              : '';
+
+            card.innerHTML = `
+              <div class="ach-card-main">
+                <div class="ach-ico-box tier-${def.tier}">${icoHtml}</div>
+                <div class="ach-info">
+                  <div class="ach-title-row">
+                    <div class="item-title">${def.title}</div>
+                    ${statusBadge}
+                  </div>
+                  <div class="item-desc">${def.desc}</div>
+                  ${extraHtml}
+                </div>
+              </div>
+            `;
+
+            list.appendChild(card);
+          }
+        }
+      }
+
+      document.getElementById('achBtn').addEventListener('click', () => {
+        AudioEngine.onFirstInteraction();
+        AudioEngine.playClick();
+        renderAchievementsModal();
+        achModal.classList.add('open');
+      });
+
+      document.getElementById('closeAchBtn').addEventListener('click', () => {
+        AudioEngine.playClick();
+        achModal.classList.remove('open');
+      });
+      achModal.addEventListener('click', (e) => {
+        if (e.target === achModal) achModal.classList.remove('open');
+      });
+
+      document.getElementById('rulesBtn').addEventListener('click', () => {
+        AudioEngine.onFirstInteraction();
+        AudioEngine.playClick();
+        rulesModal.classList.add('open');
+      });
+
+      document.getElementById('closeRulesBtn').addEventListener('click', () => {
+        AudioEngine.playClick();
+        rulesModal.classList.remove('open');
+      });
+      rulesModal.addEventListener('click', (e) => {
+        if (e.target === rulesModal) rulesModal.classList.remove('open');
+      });
+
+      function openSummaryModal(isWin2048) {
+        const sumLynx = document.getElementById('summaryLynx');
+        const mood = isWin2048 ? 'happy' : 'normal';
+        sumLynx.innerHTML = `<img src="lynx_${mood}.png" alt="Рысь" />`;
+        sumLynx.querySelector('img').onerror = () => { sumLynx.innerHTML = LynxUI.fallbackSVG(mood); };
+
+        document.getElementById('summaryTitle').textContent = isWin2048 ? '2048! Легенда РЦ!' : 'Смена завершена!';
+        document.getElementById('summarySubtitle').textContent = isWin2048
+          ? 'Золотой герб собран! Делай скриншот в рабочий чат!'
+          : 'Ходов больше нет. Отличная смена!';
+
+        document.getElementById('sumScore').textContent = state.score.toLocaleString('ru-RU');
+        document.getElementById('sumBest').textContent = state.best.toLocaleString('ru-RU');
+
+        const maxVal = getMaxTileVal();
+        document.getElementById('sumMaxVal').textContent = `Уровень ${maxVal}`;
+        const badge = document.getElementById('sumMaxBadge');
+        badge.className = `max-cargo-badge ${tileClassForVal(maxVal)}`;
+        const sprite = maxVal <= 2048 ? `tile_${maxVal}.png` : 'tile_2048.png';
+        badge.innerHTML = `<img src="${sprite}" alt="${maxVal}" />`;
+        badge.querySelector('img').onerror = () => { badge.textContent = String(maxVal); };
+
+        document.getElementById('medalSoul').classList.toggle('earned', state.missionsDone >= 1 || state.score >= 500);
+        document.getElementById('medalMind').classList.toggle('earned', maxVal >= 128);
+        document.getElementById('medalPower').classList.toggle('earned', maxVal >= 512 || state.score >= 4000);
+
+        document.getElementById('continueBtn').style.display = isWin2048 ? 'block' : 'none';
+        summaryModal.classList.add('open');
+      }
+
+      document.getElementById('continueBtn').addEventListener('click', () => {
+        AudioEngine.playClick();
+        summaryModal.classList.remove('open');
+        LynxUI.sayCategory('combo', 2400);
+      });
+
+      document.getElementById('shareResultBtn').addEventListener('click', () => {
+        AudioEngine.playClick();
+        vibrate(15);
+        const maxVal = getMaxTileVal();
+        const shareText =
+          `📦 Смена 2048: Магнит Логистика\n` +
+          `🏆 Мой счёт: ${state.score.toLocaleString('ru-RU')} (Рекорд: ${state.best.toLocaleString('ru-RU')})\n` +
+          `🚛 Макс. груз: ${maxVal}\n` +
+          `Попробуй побить мой рекорд! 👉 https://777element42176-stack.github.io/smena-2048/`;
+
+        const copyFallback = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = shareText;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('📤 Результат скопирован!', 'Вставь в рабочий чат и брось вызов коллегам!', '#38BDF8', '✅');
+          } catch (_) {
+            showToast('Не удалось скопировать', 'Сделай скриншот карточки для рабочего чата!', '#FFB800', '📸');
+          }
+        };
+
+        if (navigator.share) {
+          navigator.share({
+            title: 'Смена 2048: Магнит Логистика',
+            text: shareText
+          }).catch((err) => {
+            if (err && err.name !== 'AbortError') copyFallback();
+          });
+        } else {
+          copyFallback();
+        }
+      });
+
+      document.getElementById('restartFromSummaryBtn').addEventListener('click', () => {
+        AudioEngine.playClick();
+        summaryModal.classList.remove('open');
+        startNewShift();
+      });
+
+      document.getElementById('newShiftBtn').addEventListener('click', () => {
+        AudioEngine.onFirstInteraction();
+        AudioEngine.playClick();
+        if (state.score > 0 && !state.gameOver) confirmModal.classList.add('open');
+        else startNewShift();
+      });
+
+      document.getElementById('confirmNewYes').addEventListener('click', () => {
+        AudioEngine.playClick();
+        confirmModal.classList.remove('open');
+        startNewShift();
+      });
+
+      document.getElementById('confirmNewNo').addEventListener('click', () => {
+        AudioEngine.playClick();
+        confirmModal.classList.remove('open');
+      });
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) confirmModal.classList.remove('open');
+      });
+
+      document.getElementById('soundBtn').addEventListener('click', () => {
+        AudioEngine.onFirstInteraction();
+        AudioEngine.toggleSound();
+        updateHUD();
+      });
+
+      document.getElementById('musicBtn').addEventListener('click', () => {
+        AudioEngine.toggleMusic();
+        updateHUD();
+      });
+
+      function startNewShift() {
+        activeTool = null;
+        swapFirstId = null;
+        movesSinceRegularQuote = 0;
+        movesSinceComboQuote = 3;
+        state = createFreshState();
+        const t1 = spawnTile(false);
+        const t2 = spawnTile(false);
+        LynxUI.applyMood('normal');
+        LynxUI.sayCategory('start', 2800);
+        renderAllTiles(new Set([t1.id, t2.id]));
+        updateHUD();
+        syncSwipeHint();
+        saveState();
+      }
+
+      /* ========================================================================
+         14. УПРАВЛЕНИЕ: КЛАВИАТУРА (СТРЕЛКИ / WASD), ТАЧ-СВАЙПЫ, СВАЙП МЫШКОЙ
+         ======================================================================== */
+      function dismissSplashScreen(forceNew = false) {
+        if (!isSplashOpen) return;
+        isSplashOpen = false;
+        AudioEngine.onFirstInteraction();
+        AudioEngine.playClick();
+        vibrate(15);
+        splashScreen.classList.add('leaving');
+        setTimeout(() => {
+          splashScreen.classList.add('gone');
+        }, 520);
+        if (forceNew || (state && state.gameOver)) {
+          startNewShift();
+        } else {
+          LynxUI.sayCategory('start', 2800);
+          syncSwipeHint();
+        }
+      }
+
+      splashStartBtn.addEventListener('click', () => dismissSplashScreen(false));
+      splashNewShiftBtn.addEventListener('click', () => dismissSplashScreen(true));
+
+      window.addEventListener('keydown', (e) => {
+        if (isSplashOpen) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            dismissSplashScreen();
+          }
+          return;
+        }
+        const keyMap = {
+          ArrowUp: 'up',    KeyW: 'up',    w: 'up',    W: 'up',    ц: 'up',    Ц: 'up',
+          ArrowDown: 'down',KeyS: 'down',  s: 'down',  S: 'down',  ы: 'down',  Ы: 'down',
+          ArrowLeft: 'left',KeyA: 'left',  a: 'left',  A: 'left',  ф: 'left',  Ф: 'left',
+          ArrowRight:'right',KeyD:'right', d: 'right', D: 'right', в: 'right', В: 'right'
+        };
+        const dir = keyMap[e.code] || keyMap[e.key];
+        if (dir) { e.preventDefault(); move(dir); }
+        else if (e.key === 'Escape' && activeTool) cancelToolMode();
+      }, { passive: false });
+
+      let touchStartX = 0, touchStartY = 0, touchTracking = false;
+      boardArea.addEventListener('touchstart', (e) => {
+        AudioEngine.onFirstInteraction();
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchTracking = true;
+      }, { passive: true });
+
+      boardArea.addEventListener('touchmove', (e) => {
+        if (touchTracking) e.preventDefault();
+      }, { passive: false });
+
+      boardArea.addEventListener('touchend', (e) => {
+        if (!touchTracking || e.changedTouches.length === 0) return;
+        touchTracking = false;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.hypot(dx, dy) < 26) return;
+        move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+      }, { passive: true });
+
+      let mouseDown = false, mouseStartX = 0, mouseStartY = 0;
+      boardArea.addEventListener('mousedown', (e) => {
+        AudioEngine.onFirstInteraction();
+        if (e.button !== 0) return;
+        mouseDown = true; mouseStartX = e.clientX; mouseStartY = e.clientY;
+      });
+      window.addEventListener('mouseup', (e) => {
+        if (!mouseDown) return;
+        mouseDown = false;
+        const dx = e.clientX - mouseStartX;
+        const dy = e.clientY - mouseStartY;
+        if (Math.hypot(dx, dy) < 32) return;
+        move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+      });
+
+      /* ========================================================================
+         15. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+         ======================================================================== */
+      window.onload = function () {
+        ParticleFX.resize();
+        if (loadState()) {
+          LynxUI.applyMood('normal');
+          renderAllTiles();
+          updateHUD();
+          LynxUI.updateBoardMood();
+        } else {
+          startNewShift();
+        }
+
+        // Заполняем данные на стартовой карточке смены
+        checkBoardAchievements();
+        const unlockedCount = getUnlockedCount();
+        splashBestVal.textContent = (state ? state.best : 0).toLocaleString('ru-RU');
+        splashAchLbl.textContent = `🏆 РАНГ · ${unlockedCount}/${ACHIEVEMENTS_DEF.length}`;
+        splashAchVal.textContent = getCareerRank(unlockedCount);
+        splashLynxFallback.innerHTML = LynxUI.fallbackSVG('happy');
+        splashLynxImg.onerror = () => {
+          splashLynxImg.style.display = 'none';
+          splashLynxFallback.style.display = 'flex';
+        };
+
+        const hasSavedShift = !!(state && state.score > 0 && !state.gameOver);
+        splashStartBtn.textContent = hasSavedShift ? 'ПРОДОЛЖИТЬ СМЕНУ' : 'НАЧАТЬ СМЕНУ';
+        splashNewShiftBtn.style.display = hasSavedShift ? 'block' : 'none';
+
+        initNewYearSplash();
+      };
+
+      /* ========================================================================
+         16. НОВОГОДНЯЯ ВИТРИНА ШАРОВ И СНЕЖНЫЙ ДЕКОР НА СТАРТОВОМ ЭКРАНЕ
+         ======================================================================== */
+      function initNewYearSplash() {
+        const snowLayer = document.getElementById('nySnowLayer');
+        const showcase = document.getElementById('nyShowcase');
+        const hintEl = document.getElementById('nyHint');
+        if (!snowLayer || !showcase) return;
+
+        // 1. Генерация 16 плавно падающих и вращающихся восьмиконечных звёздочек
+        const glyphs = ['✳', '✴', '✦'];
+        const flakeCount = 16;
+        snowLayer.innerHTML = '';
+        for (let i = 0; i < flakeCount; i++) {
+          const fl = document.createElement('span');
+          fl.className = 'ny-flake';
+          fl.textContent = glyphs[i % glyphs.length];
+          const isRed = i % 3 === 1;
+          fl.style.setProperty('--x', `${(4 + Math.random() * 92).toFixed(1)}%`);
+          fl.style.setProperty('--size', `${(10 + Math.random() * 12).toFixed(1)}px`);
+          fl.style.setProperty('--color', isRed ? '#E60012' : '#FFFFFF');
+          fl.style.setProperty('--op', isRed ? (0.45 + Math.random() * 0.35).toFixed(2) : (0.35 + Math.random() * 0.5).toFixed(2));
+          fl.style.setProperty('--dur', `${(7.5 + Math.random() * 6.5).toFixed(2)}s`);
+          fl.style.setProperty('--delay', `${(-Math.random() * 11).toFixed(2)}s`);
+          fl.style.setProperty('--drift', `${((Math.random() - 0.5) * 34).toFixed(1)}px`);
+          snowLayer.appendChild(fl);
+        }
+
+        // 2. Интерактивная карусель из 3 снежных шаров
+        const ballBtns = Array.from(showcase.querySelectorAll('.ny-ball'));
+        const ballHints = [
+          'Козлик удачи — пусть смена будет лёгкой!',
+          'Ход ладьёй — к рекорду на прямой!',
+          'Диско-снеговик — поймай ритм праздника!'
+        ];
+        const idleHint = 'Тапни на шар — встряхни будни!';
+        let activeIdx = Math.floor(Math.random() * ballBtns.length);
+        let failedCount = 0;
+        let shakeTimer = null;
+
+        function updateCarousel() {
+          const total = ballBtns.length;
+          ballBtns.forEach((btn, idx) => {
+            btn.classList.remove('pos-center', 'pos-left', 'pos-right');
+            if (idx === activeIdx) {
+              btn.classList.add('pos-center');
+            } else if (idx === (activeIdx + total - 1) % total) {
+              btn.classList.add('pos-left');
+            } else {
+              btn.classList.add('pos-right');
+            }
+          });
+        }
+
+        function triggerBallShake() {
+          const centerBtn = ballBtns[activeIdx];
+          if (!centerBtn) return;
+          centerBtn.classList.remove('shaking');
+          void centerBtn.offsetWidth;
+          centerBtn.classList.add('shaking');
+          clearTimeout(shakeTimer);
+          shakeTimer = setTimeout(() => centerBtn.classList.remove('shaking'), 500);
+        }
+
+        ballBtns.forEach((btn, idx) => {
+          const img = btn.querySelector('img');
+          if (img) {
+            img.onerror = () => {
+              failedCount++;
+              showcase.classList.add('ny-hidden');
+            };
+          }
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (failedCount > 0) return;
+            AudioEngine.onFirstInteraction();
+            AudioEngine.playBerry();
+            vibrate(18);
+            if (idx !== activeIdx) {
+              activeIdx = idx;
+              updateCarousel();
+            }
+            triggerBallShake();
+            if (hintEl) {
+              hintEl.textContent = ballHints[activeIdx] || idleHint;
+            }
+          });
+        });
+
+        updateCarousel();
+      }
+    })();
+  </script>
+</body>
+</html>
