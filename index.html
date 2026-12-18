@@ -2189,8 +2189,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      margin: 2px 0;
+      gap: 10px;
+      margin-top: -12px;
       flex-shrink: 1;
     }
 
@@ -2202,7 +2202,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 13px;
+      padding: 8px 20px;
+      margin-bottom: 18px;
       border-radius: 999px;
       background: linear-gradient(90deg, rgba(14, 58, 138, 0.92) 0%, rgba(230, 0, 18, 0.92) 100%);
       border: 1px solid rgba(255, 255, 255, 0.38);
@@ -2210,7 +2211,7 @@
         0 4px 14px rgba(0, 0, 0, 0.55),
         0 0 14px rgba(56, 189, 248, 0.35),
         inset 0 1px 0 rgba(255, 255, 255, 0.32);
-      font-size: 11px;
+      font-size: 14.5px;
       font-weight: 900;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -2220,8 +2221,8 @@
 
     .ny-carousel {
       position: relative;
-      width: min(100%, 320px);
-      height: 122px;
+      width: min(100%, 420px);
+      height: 238px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2255,8 +2256,8 @@
     }
 
     .ny-ball.pos-center {
-      width: 116px;
-      height: 116px;
+      width: 232px;
+      height: 232px;
       z-index: 3;
       opacity: 1;
       transform: translate(-50%, -50%) scale(1);
@@ -2265,20 +2266,20 @@
     }
 
     .ny-ball.pos-left {
-      width: 78px;
-      height: 78px;
+      width: 144px;
+      height: 144px;
       z-index: 2;
       opacity: 0.62;
-      transform: translate(calc(-50% - 92px), -48%) scale(0.9);
+      transform: translate(calc(-50% - 146px), -48%) scale(0.92);
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
     }
 
     .ny-ball.pos-right {
-      width: 78px;
-      height: 78px;
+      width: 144px;
+      height: 144px;
       z-index: 2;
       opacity: 0.62;
-      transform: translate(calc(-50% + 92px), -48%) scale(0.9);
+      transform: translate(calc(-50% + 146px), -48%) scale(0.92);
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
     }
 
@@ -2305,13 +2306,13 @@
     }
 
     .ny-hint {
-      font-size: 11.5px;
+      font-size: 14.5px;
       font-weight: 800;
       color: #E0F2FE;
       background: rgba(11, 22, 46, 0.68);
       border: 1px solid rgba(125, 211, 252, 0.35);
       border-radius: 999px;
-      padding: 3px 12px;
+      padding: 6px 18px;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -2333,13 +2334,13 @@
       .splash-top { gap: 6px; }
       .splash-logo-title { font-size: 32px; }
       .splash-brand-pill { padding: 5px 14px; font-size: 11.5px; }
-      .ny-showcase { gap: 4px; }
-      .ny-badge { padding: 3px 10px; font-size: 9.5px; }
-      .ny-carousel { height: 86px; }
-      .ny-ball.pos-center { width: 82px; height: 82px; }
-      .ny-ball.pos-left { width: 54px; height: 54px; transform: translate(calc(-50% - 72px), -48%) scale(0.9); }
-      .ny-ball.pos-right { width: 54px; height: 54px; transform: translate(calc(-50% + 72px), -48%) scale(0.9); }
-      .ny-hint { font-size: 10px; padding: 2px 10px; }
+      .ny-showcase { margin-top: -8px; gap: 6px; }
+      .ny-badge { padding: 6px 16px; font-size: 13px; margin-bottom: 12px; }
+      .ny-carousel { height: 192px; }
+      .ny-ball.pos-center { width: 188px; height: 188px; }
+      .ny-ball.pos-left { width: 116px; height: 116px; transform: translate(calc(-50% - 124px), -48%) scale(0.9); }
+      .ny-ball.pos-right { width: 116px; height: 116px; transform: translate(calc(-50% + 124px), -48%) scale(0.9); }
+      .ny-hint { font-size: 13px; padding: 5px 15px; }
       .splash-bottom { gap: 6px; }
       .splash-shift-card { margin-top: 8px; padding: 8px 10px; }
       .splash-lynx-badge { width: 46px; height: 46px; top: -16px; left: -6px; }
@@ -4880,9 +4881,9 @@
         const hintEl = document.getElementById('nyHint');
         if (!snowLayer || !showcase) return;
 
-        // 1. Генерация 16 плавно падающих и вращающихся восьмиконечных звёздочек
-        const glyphs = ['✳', '✴', '✦'];
-        const flakeCount = 16;
+        // 1. Генерация 34 плавно падающих и вращающихся снежинок-звёздочек
+        const glyphs = ['✳', '✴', '✦', '❄'];
+        const flakeCount = 34;
         snowLayer.innerHTML = '';
         for (let i = 0; i < flakeCount; i++) {
           const fl = document.createElement('span');
@@ -4890,7 +4891,7 @@
           fl.textContent = glyphs[i % glyphs.length];
           const isRed = i % 3 === 1;
           fl.style.setProperty('--x', `${(4 + Math.random() * 92).toFixed(1)}%`);
-          fl.style.setProperty('--size', `${(10 + Math.random() * 12).toFixed(1)}px`);
+          fl.style.setProperty('--size', `${(9 + Math.random() * 13).toFixed(1)}px`);
           fl.style.setProperty('--color', isRed ? '#E60012' : '#FFFFFF');
           fl.style.setProperty('--op', isRed ? (0.45 + Math.random() * 0.35).toFixed(2) : (0.35 + Math.random() * 0.5).toFixed(2));
           fl.style.setProperty('--dur', `${(7.5 + Math.random() * 6.5).toFixed(2)}s`);
@@ -4951,8 +4952,10 @@
             vibrate(18);
             if (idx !== activeIdx) {
               activeIdx = idx;
-              updateCarousel();
+            } else {
+              activeIdx = (activeIdx + 1) % ballBtns.length;
             }
+            updateCarousel();
             triggerBallShake();
             if (hintEl) {
               hintEl.textContent = ballHints[activeIdx] || idleHint;
