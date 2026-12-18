@@ -4912,7 +4912,50 @@
           });
         });
 
-        updateCarousel();
+               updateCarousel();
+      }
+
+      /* ========================================================================
+         17. ПОДДЕРЖКА PWA И КНОПКА УСТАНОВКИ ПРИЛОЖЕНИЯ
+         ======================================================================== */
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      const installAppBtn = document.getElementById('installAppBtn');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      let deferredPrompt = null;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandalone && installAppBtn) {
+          installAppBtn.style.display = 'block';
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        if (installAppBtn) installAppBtn.style.display = 'none';
+      });
+
+      if (isIOS && !isStandalone && installAppBtn) {
+        installAppBtn.style.display = 'block';
+      }
+
+      if (installAppBtn) {
+        installAppBtn.addEventListener('click', async () => {
+          AudioEngine.playClick();
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            installAppBtn.style.display = 'none';
+          } else if (isIOS) {
+            showToast('Установка на iPhone', 'Нажми «Поделиться» внизу экрана → «На экран Домой»', '#38BDF8', '📲');
+          }
+        });
       }
     })();
   </script>
