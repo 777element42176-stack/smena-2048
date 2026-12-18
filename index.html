@@ -267,11 +267,11 @@
       box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8), 0 0 14px rgba(56, 189, 248, 0.55);
     }
 
-    /* Кнопки верхней панели (Музыка, Звук, Ачивки, Новая смена) — 3D глянец */
+    /* Кнопки верхней панели (Музыка, Звук, Ачивки, Правила, Новая смена) — 3D глянец */
     .header-btns {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .btn-3d {
@@ -304,11 +304,11 @@
     }
 
     .btn-hdr-icon {
-      width: 33px;
-      min-width: 33px;
+      width: clamp(27px, 7.4vw, 31px);
+      min-width: clamp(27px, 7.4vw, 31px);
       height: 35px;
       padding: 0;
-      font-size: 14px;
+      font-size: 13.5px;
       flex-shrink: 0;
       background: linear-gradient(180deg, #3E475D 0%, #272D3D 100%);
       box-shadow:
@@ -333,42 +333,12 @@
       box-shadow: 0 3px 0 #0C4A6E, 0 0 12px rgba(56, 189, 248, 0.35);
     }
 
-    /* Красная точка/счётчик несобранных наград за ачивки */
-    .ach-dot {
-      position: absolute;
-      top: -6px;
-      right: -6px;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 4px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #FF3344 0%, var(--brand-red) 100%);
-      color: #FFFFFF;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 900;
-      line-height: 1;
-      border: 2px solid #1C212E;
-      box-shadow: 0 0 10px rgba(255, 51, 68, 0.95);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      animation: dotPulse 1.1s ease-in-out infinite;
-    }
-
-    .ach-dot.show { display: flex; }
-
-    @keyframes dotPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.28); }
-    }
-
     .btn-new-shift {
       flex: 1;
       min-width: 0;
       height: 35px;
-      padding: 0 6px;
-      font-size: 11px;
+      padding: 0 5px;
+      font-size: 10.5px;
       letter-spacing: 0;
       white-space: nowrap;
       background: linear-gradient(180deg, #FF2A3B 0%, var(--brand-red) 55%, #C40010 100%);
@@ -741,6 +711,110 @@
 
     .float-fx-layer {
       z-index: 35;
+    }
+
+    /* Анимированная подсказка-свайп для новичков поверх центра поля */
+    .swipe-hint-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 38;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.94);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .swipe-hint-overlay.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .swipe-hint-card {
+      background: rgba(14, 18, 28, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 184, 0, 0.55);
+      border-radius: 18px;
+      padding: 14px 16px 12px;
+      max-width: 248px;
+      text-align: center;
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.65),
+        0 0 20px rgba(255, 184, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .swipe-hand-stage {
+      position: relative;
+      width: 82px;
+      height: 60px;
+      margin: 0 auto 6px;
+    }
+
+    .swipe-arrow-right,
+    .swipe-arrow-down {
+      position: absolute;
+      color: var(--brand-gold-light);
+      font-size: 16px;
+      font-weight: 900;
+      text-shadow: 0 0 10px rgba(255, 184, 0, 0.75);
+      opacity: 0.35;
+    }
+
+    .swipe-arrow-right {
+      top: 12px;
+      right: 4px;
+      animation: swipeArrowRight 2.6s ease-in-out infinite;
+    }
+
+    .swipe-arrow-down {
+      bottom: 0;
+      left: 22px;
+      animation: swipeArrowDown 2.6s ease-in-out infinite;
+    }
+
+    .swipe-hand-icon {
+      position: absolute;
+      top: 8px;
+      left: 16px;
+      width: 34px;
+      height: 34px;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.75));
+      animation: swipeHandGesture 2.6s ease-in-out infinite;
+    }
+
+    .swipe-hint-text {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.32;
+      color: #F8FAFC;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+
+    @keyframes swipeHandGesture {
+      0%   { opacity: 0; transform: translate(0, 0) scale(0.9); }
+      10%  { opacity: 1; transform: translate(0, 0) scale(1); }
+      38%  { opacity: 1; transform: translate(30px, 0) scale(0.95); }
+      46%  { opacity: 0; transform: translate(34px, 0) scale(0.9); }
+      52%  { opacity: 0; transform: translate(0, 0) scale(0.9); }
+      60%  { opacity: 1; transform: translate(0, 0) scale(1); }
+      88%  { opacity: 1; transform: translate(0, 22px) scale(0.95); }
+      96%  { opacity: 0; transform: translate(0, 26px) scale(0.9); }
+      100% { opacity: 0; transform: translate(0, 0) scale(0.9); }
+    }
+
+    @keyframes swipeArrowRight {
+      0%, 12%, 48%, 100% { opacity: 0.22; transform: translateX(0); }
+      28%, 40%           { opacity: 1; transform: translateX(4px); }
+    }
+
+    @keyframes swipeArrowDown {
+      0%, 58%, 98%, 100% { opacity: 0.22; transform: translateY(0); }
+      74%, 88%           { opacity: 1; transform: translateY(4px); }
     }
 
     /* Вылетающие вверх полупрозрачные цифры очков над местом слияния (1.65s с зависанием) */
@@ -1462,14 +1536,7 @@
 
     .ach-card.locked { opacity: 0.72; }
 
-    .ach-card.claimable {
-      opacity: 1;
-      border-color: #4ADE80;
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(17, 21, 31, 0.96));
-      box-shadow: 0 0 16px rgba(34, 197, 94, 0.24);
-    }
-
-    .ach-card.claimed {
+    .ach-card.unlocked {
       opacity: 1;
       border-color: var(--brand-gold);
       background: linear-gradient(135deg, rgba(255, 184, 0, 0.16), rgba(17, 21, 31, 0.96));
@@ -1563,7 +1630,7 @@
       transition: width 0.25s ease;
     }
 
-    .ach-card.claimed .ach-prog-fill {
+    .ach-card.unlocked .ach-prog-fill {
       background: linear-gradient(90deg, var(--brand-gold), var(--brand-gold-light));
     }
 
@@ -1604,49 +1671,6 @@
     .ach-berry-dot.lit.green  { background: rgba(74, 222, 128, 0.28); border-color: #4ADE80; box-shadow: 0 0 9px rgba(74, 222, 128, 0.7); }
     .ach-berry-dot.lit.pink   { background: rgba(244, 114, 182, 0.28); border-color: #F472B6; box-shadow: 0 0 9px rgba(244, 114, 182, 0.7); }
     .ach-berry-dot.lit.yellow { background: rgba(250, 204, 21, 0.28); border-color: #FACC15; box-shadow: 0 0 9px rgba(250, 204, 21, 0.7); }
-
-    .btn-claim {
-      position: relative;
-      width: 100%;
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1.5px solid #86EFAC;
-      background: linear-gradient(180deg, #22C55E 0%, #16A34A 58%, #15803D 100%);
-      color: #FFFFFF;
-      font-family: var(--font-main);
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      overflow: hidden;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-      box-shadow: 0 3px 0 #14532D, 0 6px 14px rgba(34, 197, 94, 0.35);
-      transition: transform 0.09s ease, box-shadow 0.09s ease;
-    }
-
-    .btn-claim::before {
-      content: "";
-      position: absolute;
-      top: 1px;
-      left: 4px;
-      right: 4px;
-      height: 44%;
-      border-radius: 8px 8px 12px 12px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.04) 100%);
-      pointer-events: none;
-    }
-
-    .btn-claim:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #14532D;
-    }
-
-    .ach-reward-hint {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #94A3B8;
-      margin-top: 2px;
-    }
 
     .modal-actions {
       display: flex;
@@ -2252,7 +2276,11 @@
             <!-- Кнопка ачивок -->
             <button class="btn-3d btn-hdr-icon ach-btn" id="achBtn" type="button" aria-label="Ачивки" title="Достижения">
               <span>🏆</span>
-              <span class="ach-dot" id="achDot"></span>
+            </button>
+
+            <!-- Кнопка правил -->
+            <button class="btn-3d btn-hdr-icon" id="rulesBtn" type="button" aria-label="Правила" title="Как играть">
+              <span>?</span>
             </button>
 
             <!-- Кнопка перезапуска -->
@@ -2286,9 +2314,9 @@
         <div class="mission-progress-fill" id="missionFill"></div>
         <div class="mission-text">
           <span>📋</span>
-          <span id="missionTitle">Сделай 10 слияний</span>
+          <span id="missionTitle">Сделай 15 слияний</span>
         </div>
-        <div class="mission-badge" id="missionProgress">0/10</div>
+        <div class="mission-badge" id="missionProgress">0/15</div>
       </div>
 
       <div class="status-overlays">
@@ -2314,6 +2342,19 @@
           </div>
           <div class="tiles-layer" id="tilesLayer"></div>
           <div class="float-fx-layer" id="floatFxLayer"></div>
+          <div class="swipe-hint-overlay" id="swipeHint" aria-hidden="true">
+            <div class="swipe-hint-card">
+              <div class="swipe-hand-stage">
+                <span class="swipe-arrow-right">➜</span>
+                <span class="swipe-arrow-down">⬇</span>
+                <svg class="swipe-hand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M15 5.5a2.5 2.5 0 0 1 5 0V15h1.5a2.3 2.3 0 0 1 2.3 2.3v.7h1.2a2.2 2.2 0 0 1 2.2 2.2v1h.8a2 2 0 0 1 2 2v2.6c0 4.5-3.4 7.7-8.2 7.7h-4.4c-3.1 0-5.6-1.5-7.2-4.2l-3.3-5.6a2.3 2.3 0 0 1 3.7-2.7l2.4 2.4V5.5Z" fill="#FFFFFF" stroke="#161A23" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="17.5" cy="5.5" r="4.5" fill="rgba(255, 184, 0, 0.35)"/>
+                </svg>
+              </div>
+              <div class="swipe-hint-text">Свайпай по полю, чтобы объединять одинаковые грузы!</div>
+            </div>
+          </div>
         </div>
         <canvas id="fxCanvas"></canvas>
       </div>
@@ -2466,7 +2507,7 @@
       </div>
       <div class="modal-body">
         <p class="modal-subtitle" style="margin-bottom:8px">
-          Раз в 12–15 ходов на новом грузе появляется сияющая ягода. Объедини плитку, чтобы включить бафф!
+          Раз в 20–25 ходов на новом грузе появляется сияющая ягода. Объедини плитку, чтобы включить бафф!
         </p>
         <div class="list-stack">
           <div class="list-item">
@@ -2521,6 +2562,42 @@
     </div>
   </div>
 
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: КАК ИГРАТЬ ==================== -->
+  <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-ribbon">
+        <span>❓ ИНСТРУКТАЖ</span>
+        <span>КАК ИГРАТЬ</span>
+      </div>
+      <div class="modal-body">
+        <div class="list-stack">
+          <div class="list-item">
+            <div class="item-ico" style="background:rgba(56, 189, 248, 0.2); border-color:#38BDF8">👆</div>
+            <div>
+              <div class="item-title">1. Сдвигай грузы</div>
+              <div class="item-desc">Свайпай пальцем в любую сторону — все плитки едут до упора.</div>
+            </div>
+          </div>
+          <div class="list-item">
+            <div class="item-ico" style="background:rgba(255, 184, 0, 0.22); border-color:#FFB800">📦</div>
+            <div>
+              <div class="item-title">2. Укрупняй партию</div>
+              <div class="item-desc">Две одинаковые коробки сливаются в следующую (2+2 → 4 и так до Золотого герба 2048).</div>
+            </div>
+          </div>
+          <div class="list-item">
+            <div class="item-ico" style="background:rgba(230, 0, 18, 0.22); border-color:#FF3344">🛠️</div>
+            <div>
+              <div class="item-title">3. Пользуйся техникой</div>
+              <div class="item-desc">Рохля меняет соседние плитки местами, а Пресс убирает мелкие коробки 2, 4, 8.</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary" id="closeRulesBtn" type="button">Понятно, погнали!</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (() => {
       'use strict';
@@ -2528,12 +2605,13 @@
       /* ========================================================================
          1. КОНСТАНТЫ, АЧИВКИ И РАСШИРЕННЫЙ СЛОВАРЬ РЕПЛИК РЫСИ
          ======================================================================== */
-      const GRID_SIZE   = 4;
-      const STORAGE_KEY = 'magnit_2048_shift_state_v3';
-      const BEST_KEY    = 'magnit_2048_best_v2';
-      const ACH_KEY     = 'magnit_2048_achievements_v2';
-      const SOUND_KEY   = 'magnit_2048_sound_v2';
-      const MUSIC_KEY   = 'magnit_2048_music_v3';
+      const GRID_SIZE        = 4;
+      const MAX_TOOL_CHARGES = 3;
+      const STORAGE_KEY      = 'magnit_2048_shift_state_v3';
+      const BEST_KEY         = 'magnit_2048_best_v2';
+      const ACH_KEY          = 'magnit_2048_achievements_v2';
+      const SOUND_KEY        = 'magnit_2048_sound_v2';
+      const MUSIC_KEY        = 'magnit_2048_music_v3';
 
       const BERRY_TYPES = {
         blue:   { name: 'Синяя ягода — Финансы',     desc: 'Очки ×2 на следующие 5 ходов!', color: '#38BDF8', icon: '🫐' },
@@ -2544,20 +2622,20 @@
 
       const ACHIEVEMENTS_DEF = [
         // 🥉 Бронза
-        { id: 'score1000',   tier: 'bronze', icon: '⚡',  title: 'Первая смена',       desc: 'Набрать 1 000 очков',                         progressType: 'score',    target: 1000, reward: { tool: 'swap',  amount: 1, label: '+1 Рохля' } },
-        { id: 'cage32',      tier: 'bronze', icon: '📦',  sprite: 'tile_32.png',   fallbackNum: '32',   title: 'Первый пошёл!',      desc: 'Собрать Кейдж (32)',                          reward: { tool: 'press', amount: 1, label: '+1 Пресс' } },
-        { id: 'pallet64',    tier: 'bronze', icon: '📦',  sprite: 'tile_64.png',   fallbackNum: '64',   title: 'В стрейч на совесть', desc: 'Собрать Запалеченный поддон (64)',             reward: { tool: 'swap',  amount: 1, label: '+1 Рохля' } },
-        { id: 'missions3',   tier: 'bronze', icon: '📋',  title: 'Ударник плана',      desc: 'Выполнить 3 задания «Плана смены»',           progressType: 'missions', target: 3,    reward: { tool: 'press', amount: 1, label: '+1 Пресс' } },
+        { id: 'score1000',   tier: 'bronze', icon: '⚡',  title: 'Первая смена',       desc: 'Набрать 1 000 очков',                         progressType: 'score',    target: 1000 },
+        { id: 'cage32',      tier: 'bronze', icon: '📦',  sprite: 'tile_32.png',   fallbackNum: '32',   title: 'Первый пошёл!',      desc: 'Собрать Кейдж (32)' },
+        { id: 'pallet64',    tier: 'bronze', icon: '📦',  sprite: 'tile_64.png',   fallbackNum: '64',   title: 'В стрейч на совесть', desc: 'Собрать Запалеченный поддон (64)' },
+        { id: 'missions3',   tier: 'bronze', icon: '📋',  title: 'Ударник плана',      desc: 'Выполнить 3 задания «Плана смены»',           progressType: 'missions', target: 3 },
         // 🥈 Серебро
-        { id: 'cold128',     tier: 'silver', icon: '❄️',  sprite: 'tile_128.png',  fallbackNum: '128',  title: 'Холодовая цепь',     desc: 'Собрать Термобокс (128)',                     reward: { tool: 'swap',  amount: 1, label: '+1 Рохля' } },
-        { id: 'cleanZone',   tier: 'silver', icon: '♻️',  title: 'Чистый участок',     desc: 'Отправить под «Пресс» 5 коробок',             progressType: 'press',    target: 5,    reward: { tool: 'press', amount: 1, label: '+1 Пресс' } },
-        { id: 'swapMaster',  tier: 'silver', icon: '🛞',  title: 'Мастер рохли',       desc: 'Сделать 4 перестановки «Рохлей»',             progressType: 'swap',     target: 4,    reward: { tool: 'swap',  amount: 1, label: '+1 Рохля' } },
-        { id: 'comboMaster', tier: 'silver', icon: '🔥',  title: 'Мастер комбо',       desc: 'Сделать 3+ слияний одним свайпом',            reward: { tool: 'press', amount: 1, label: '+1 Пресс' } },
+        { id: 'cold128',     tier: 'silver', icon: '❄️',  sprite: 'tile_128.png',  fallbackNum: '128',  title: 'Холодовая цепь',     desc: 'Собрать Термобокс (128)' },
+        { id: 'cleanZone',   tier: 'silver', icon: '♻️',  title: 'Чистый участок',     desc: 'Отправить под «Пресс» 5 коробок',             progressType: 'press',    target: 5 },
+        { id: 'swapMaster',  tier: 'silver', icon: '🛞',  title: 'Мастер рохли',       desc: 'Сделать 4 перестановки «Рохлей»',             progressType: 'swap',     target: 4 },
+        { id: 'comboMaster', tier: 'silver', icon: '🔥',  title: 'Мастер комбо',       desc: 'Сделать 3+ слияний одним свайпом' },
         // 🥇 Золото
-        { id: 'sitrak512',   tier: 'gold',   icon: '🚛',  sprite: 'tile_512.png',  fallbackNum: '512',  title: 'Король трассы',      desc: 'Собрать фуру SITRAK (512)',                   reward: { tool: 'swap',  amount: 1, label: '+1 Рохля' } },
-        { id: 'doubleTruck', tier: 'gold',   icon: '🚛',  sprite: 'tile_512.png',  fallbackNum: '×2',   title: 'Двойной рейс',       desc: 'Держать на поле 2 фуры SITRAK (512) сразу',   reward: { tool: 'press', amount: 1, label: '+1 Пресс' } },
-        { id: 'vitamins',    tier: 'gold',   icon: '⚡',  title: 'Витаминный заряд',   desc: 'Поймать все 4 вида «Ягод»',                   progressType: 'berries',  target: 4,    reward: { tool: 'swap',  amount: 1, label: '+1 Рохля' } },
-        { id: 'legend2048',  tier: 'gold',   icon: '👑',  sprite: 'tile_2048.png', fallbackNum: '2048', title: 'Легенда РЦ',         desc: 'Собрать Золотой герб (2048)',                 reward: { tool: 'press', amount: 1, label: '+1 Пресс' } }
+        { id: 'sitrak512',   tier: 'gold',   icon: '🚛',  sprite: 'tile_512.png',  fallbackNum: '512',  title: 'Король трассы',      desc: 'Собрать фуру SITRAK (512)' },
+        { id: 'doubleTruck', tier: 'gold',   icon: '🚛',  sprite: 'tile_512.png',  fallbackNum: '×2',   title: 'Двойной рейс',       desc: 'Держать на поле 2 фуры SITRAK (512) сразу' },
+        { id: 'vitamins',    tier: 'gold',   icon: '⚡',  title: 'Витаминный заряд',   desc: 'Поймать все 4 вида «Ягод»',                   progressType: 'berries',  target: 4 },
+        { id: 'legend2048',  tier: 'gold',   icon: '👑',  sprite: 'tile_2048.png', fallbackNum: '2048', title: 'Легенда РЦ',         desc: 'Собрать Золотой герб (2048)' }
       ];
 
       function getCareerRank(unlockedCount) {
@@ -3274,7 +3352,6 @@
       const modePill = document.getElementById('modePill');
       const buffPill = document.getElementById('buffPill');
       const buffMovesLeftEl = document.getElementById('buffMovesLeft');
-      const achDot = document.getElementById('achDot');
 
       const toolSwapBtn = document.getElementById('toolSwap');
       const toolPressBtn = document.getElementById('toolPress');
@@ -3287,6 +3364,8 @@
       const achModal = document.getElementById('achModal');
       const berriesModal = document.getElementById('berriesModal');
       const confirmModal = document.getElementById('confirmModal');
+      const rulesModal = document.getElementById('rulesModal');
+      const swipeHint = document.getElementById('swipeHint');
       const splashScreen = document.getElementById('splashScreen');
       const splashStartBtn = document.getElementById('splashStartBtn');
       const splashNewShiftBtn = document.getElementById('splashNewShiftBtn');
@@ -3296,52 +3375,43 @@
       const splashLynxImg = document.getElementById('splashLynxImg');
       const splashLynxFallback = document.getElementById('splashLynxFallback');
 
+      let isSplashOpen = true;
       let state = null;
-      let achievements = loadAchievements();
-      let activeTool = null; // null | 'swap' | 'press'
+      let activeTool = null;
       let swapFirstId = null;
       let isAnimating = false;
-      let isSplashOpen = true;
       let nextTileId = 1;
       let movesSinceRegularQuote = 0;
       let movesSinceComboQuote = 3;
 
+      /* ========================================================================
+         7. ДОСТИЖЕНИЯ, ПЛАН СМЕНЫ, СОХРАНЕНИЯ И ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+         ======================================================================== */
       function loadAchievements() {
         try {
           const raw = localStorage.getItem(ACH_KEY);
           if (raw) {
-            const p = JSON.parse(raw);
-            // Миграция старого ID ачивки cleanRamp -> cleanZone
-            const unlocked = p.unlocked || {};
-            if (unlocked.cleanRamp) {
-              unlocked.cleanZone = true;
-              delete unlocked.cleanRamp;
-            }
-            const claimed = p.claimed || {};
-            if (claimed.cleanRamp) {
-              claimed.cleanZone = true;
-              delete claimed.cleanRamp;
-            }
+            const parsed = JSON.parse(raw);
             return {
-              unlocked,
-              claimed,
-              berriesUsed: p.berriesUsed || {},
+              unlocked: parsed.unlocked && typeof parsed.unlocked === 'object' ? parsed.unlocked : {},
+              berriesUsed: parsed.berriesUsed && typeof parsed.berriesUsed === 'object' ? parsed.berriesUsed : {},
               stats: {
-                maxScore: p.stats?.maxScore || 0,
-                missionsTotal: p.stats?.missionsTotal || 0,
-                pressTotal: p.stats?.pressTotal || 0,
-                swapTotal: p.stats?.swapTotal || 0
+                maxScore: Number(parsed.stats && parsed.stats.maxScore) || 0,
+                missionsTotal: Number(parsed.stats && parsed.stats.missionsTotal) || 0,
+                pressTotal: Number(parsed.stats && parsed.stats.pressTotal) || 0,
+                swapTotal: Number(parsed.stats && parsed.stats.swapTotal) || 0
               }
             };
           }
         } catch (_) {}
         return {
           unlocked: {},
-          claimed: {},
           berriesUsed: {},
           stats: { maxScore: 0, missionsTotal: 0, pressTotal: 0, swapTotal: 0 }
         };
       }
+
+      let achievements = loadAchievements();
 
       function saveAchievements() {
         try {
@@ -3353,60 +3423,57 @@
         return ACHIEVEMENTS_DEF.filter(d => !!achievements.unlocked[d.id]).length;
       }
 
-      function getUnclaimedCount() {
-        return ACHIEVEMENTS_DEF.filter(d => !!achievements.unlocked[d.id] && !achievements.claimed[d.id]).length;
-      }
-
-      function updateAchBadge() {
-        const unclaimed = getUnclaimedCount();
-        if (unclaimed > 0) {
-          achDot.textContent = String(unclaimed);
-          achDot.classList.add('show');
-        } else {
-          achDot.textContent = '';
-          achDot.classList.remove('show');
-        }
-      }
-
       function unlockAchievement(id) {
         if (achievements.unlocked[id]) return;
-        const def = ACHIEVEMENTS_DEF.find(a => a.id === id);
+        const def = ACHIEVEMENTS_DEF.find(d => d.id === id);
         if (!def) return;
         achievements.unlocked[id] = true;
         saveAchievements();
-        updateAchBadge();
         AudioEngine.playFanfare();
-        vibrate([30, 40, 50]);
-        showToast(`🏆 Ачивка: ${def.title}`, `Открой 🏆 и забери награду: ${def.reward.label}!`, '#FFB800', def.icon);
+        vibrate([25, 35, 25]);
+        showToast(`🏆 Достижение: ${def.title}`, def.desc, '#FFB800', def.icon || '🏆');
+        if (achModal.classList.contains('open')) renderAchievementsModal();
       }
 
       function checkBoardAchievements() {
         if (!state) return;
-        const maxScore = Math.max(achievements.stats.maxScore || 0, state.score || 0, state.best || 0);
-        if (maxScore !== achievements.stats.maxScore) {
-          achievements.stats.maxScore = maxScore;
+        const bestKnown = Math.max(achievements.stats.maxScore || 0, state.score || 0, state.best || 0);
+        if (bestKnown > (achievements.stats.maxScore || 0)) {
+          achievements.stats.maxScore = bestKnown;
           saveAchievements();
         }
-        if (maxScore >= 1000) unlockAchievement('score1000');
+        if (bestKnown >= 1000) unlockAchievement('score1000');
 
         const trucks512 = state.tiles.filter(t => t.val === 512).length;
         if (trucks512 >= 2) unlockAchievement('doubleTruck');
       }
 
+      function grantToolCharge(toolKey) {
+        const cur = state.tools[toolKey] || 0;
+        if (cur < MAX_TOOL_CHARGES) {
+          state.tools[toolKey] = cur + 1;
+          return { granted: true, bonusPoints: 0 };
+        }
+        const bonusPoints = 150;
+        state.score += bonusPoints;
+        if (state.score > state.best) state.best = state.score;
+        return { granted: false, bonusPoints };
+      }
+
       function randBerryInterval() {
-        return 12 + Math.floor(Math.random() * 4); // 12..15 ходов
+        return 20 + Math.floor(Math.random() * 6);
       }
 
       function generateMission(prevType = null) {
-        const pool = [
-          { type: 'merges',  target: 10,  title: 'Сделай 10 слияний' },
-          { type: 'cage32',  target: 2,   title: 'Собери 2 Кейджа (32)' },
-          { type: 'tile64',  target: 1,   title: 'Собери Поддон (64)' },
-          { type: 'score',   target: 400, title: 'Набери 400 очков' },
-          { type: 'combo',   target: 3,   title: 'Серия из 3 слияний подряд' }
+        const templates = [
+          { type: 'merges', target: 15,  title: 'Сделай 15 слияний' },
+          { type: 'cage32', target: 3,   title: 'Собери 3 Кейджа (32)' },
+          { type: 'tile64', target: 2,   title: 'Собери 2 Поддона (64)' },
+          { type: 'score',  target: 800, title: 'Набери 800 очков' },
+          { type: 'combo',  target: 4,   title: 'Серия из 4 слияний подряд' }
         ];
-        const filtered = pool.filter(m => m.type !== prevType);
-        const pick = filtered[Math.floor(Math.random() * filtered.length)];
+        const pool = prevType ? templates.filter(t => t.type !== prevType) : templates;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
         return { type: pick.type, target: pick.target, current: 0, title: pick.title };
       }
 
@@ -3415,46 +3482,31 @@
         return {
           tiles: [],
           score: 0,
-          best: best,
+          best,
           tools: { swap: 2, press: 1 },
           movesCount: 0,
           movesUntilBerry: randBerryInterval(),
           doubleScoreMoves: 0,
           comboStreak: 0,
-          pressUsedShift: 0,
           missionsDone: 0,
+          pressUsedShift: 0,
           mission: generateMission(),
           won2048Shown: false,
           gameOver: false
         };
       }
 
-      function countEmptyCells() {
-        return state ? GRID_SIZE * GRID_SIZE - state.tiles.length : 16;
-      }
-
-      function getGridMatrix() {
-        const g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
-        for (const t of state.tiles) g[t.r][t.c] = t;
-        return g;
-      }
-
-      function getMaxTileVal() {
-        return state.tiles.reduce((m, t) => Math.max(m, t.val), 2);
-      }
-
-      /* ========================================================================
-         7. СОХРАНЕНИЕ И ЗАГРУЗКА СМЕНЫ
-         ======================================================================== */
       function saveState() {
+        if (!state) return;
         try {
-          if (state.score > state.best) state.best = state.score;
           localStorage.setItem(BEST_KEY, String(state.best));
-          const payload = {
+          const clean = {
             ...state,
-            tiles: state.tiles.map(t => ({ id: t.id, val: t.val, r: t.r, c: t.c, berry: t.berry || null }))
+            tiles: state.tiles.map(t => ({
+              id: t.id, val: t.val, r: t.r, c: t.c, berry: t.berry || null
+            }))
           };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
         } catch (_) {}
       }
 
@@ -3462,32 +3514,68 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return false;
-          const p = JSON.parse(raw);
-          if (!p || !Array.isArray(p.tiles) || p.tiles.length === 0) return false;
-          const best = Math.max(parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0, p.best || 0);
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.tiles) || parsed.tiles.length === 0) return false;
+          const savedBest = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0;
           state = {
-            tiles: p.tiles.map(t => ({ id: t.id || nextTileId++, val: t.val, r: t.r, c: t.c, berry: t.berry || null })),
-            score: p.score || 0,
-            best: best,
+            tiles: parsed.tiles.map(t => ({
+              id: Number(t.id) || nextTileId++,
+              val: Number(t.val) || 2,
+              r: Number(t.r) || 0,
+              c: Number(t.c) || 0,
+              berry: t.berry || null
+            })),
+            score: Number(parsed.score) || 0,
+            best: Math.max(Number(parsed.best) || 0, savedBest),
             tools: {
-              swap: typeof p.tools?.swap === 'number' ? p.tools.swap : 2,
-              press: typeof p.tools?.press === 'number' ? p.tools.press : 1
+              swap: Math.min(MAX_TOOL_CHARGES, Math.max(0, parsed.tools && parsed.tools.swap !== undefined ? Number(parsed.tools.swap) : 2)),
+              press: Math.min(MAX_TOOL_CHARGES, Math.max(0, parsed.tools && parsed.tools.press !== undefined ? Number(parsed.tools.press) : 1))
             },
-            movesCount: p.movesCount || 0,
-            movesUntilBerry: typeof p.movesUntilBerry === 'number' ? p.movesUntilBerry : randBerryInterval(),
-            doubleScoreMoves: p.doubleScoreMoves || 0,
-            comboStreak: p.comboStreak || 0,
-            pressUsedShift: p.pressUsedShift || 0,
-            missionsDone: p.missionsDone || 0,
-            mission: p.mission || generateMission(),
-            won2048Shown: !!p.won2048Shown,
-            gameOver: !!p.gameOver
+            movesCount: Number(parsed.movesCount) || 0,
+            movesUntilBerry: parsed.movesUntilBerry !== undefined ? Number(parsed.movesUntilBerry) : randBerryInterval(),
+            doubleScoreMoves: Number(parsed.doubleScoreMoves) || 0,
+            comboStreak: Number(parsed.comboStreak) || 0,
+            missionsDone: Number(parsed.missionsDone) || 0,
+            pressUsedShift: Number(parsed.pressUsedShift) || 0,
+            mission: parsed.mission && parsed.mission.type ? parsed.mission : generateMission(),
+            won2048Shown: !!parsed.won2048Shown,
+            gameOver: !!parsed.gameOver
           };
           nextTileId = state.tiles.reduce((m, t) => Math.max(m, t.id), 0) + 1;
           return true;
         } catch (_) {
           return false;
         }
+      }
+
+      function getGridMatrix() {
+        const g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+        for (const t of state.tiles) {
+          if (t.r >= 0 && t.r < GRID_SIZE && t.c >= 0 && t.c < GRID_SIZE) {
+            g[t.r][t.c] = t;
+          }
+        }
+        return g;
+      }
+
+      function countEmptyCells() {
+        if (!state) return GRID_SIZE * GRID_SIZE;
+        return Math.max(0, GRID_SIZE * GRID_SIZE - state.tiles.length);
+      }
+
+      function getMaxTileVal() {
+        if (!state || state.tiles.length === 0) return 2;
+        return state.tiles.reduce((m, t) => Math.max(m, t.val), 2);
+      }
+
+      function syncSwipeHint() {
+        if (!swipeHint) return;
+        const shouldShow = !isSplashOpen && state && state.score === 0 && state.movesCount === 0 && !state.gameOver;
+        swipeHint.classList.toggle('visible', shouldShow);
+      }
+
+      function hideSwipeHint() {
+        if (swipeHint) swipeHint.classList.remove('visible');
       }
 
       /* ========================================================================
@@ -3534,7 +3622,7 @@
         if (!m) return;
         if (m.type === 'merges' && ev.mergeCount > 0) m.current += ev.mergeCount;
         if (m.type === 'cage32' && ev.cage32Count > 0) m.current += ev.cage32Count;
-        if (m.type === 'tile64' && ev.hit64) m.current += 1;
+        if (m.type === 'tile64' && ev.tile64Count > 0) m.current += ev.tile64Count;
         if (m.type === 'score' && ev.gained > 0) m.current += ev.gained;
         if (m.type === 'combo') m.current = Math.max(m.current, state.comboStreak);
 
@@ -3544,14 +3632,26 @@
           saveAchievements();
           if (achievements.stats.missionsTotal >= 3) unlockAchievement('missions3');
 
-          const toolKeys = ['swap', 'press'];
-          const toolNames = { swap: 'Рохля', press: 'Пресс' };
-          const rewardKey = toolKeys[Math.floor(Math.random() * toolKeys.length)];
-          state.tools[rewardKey] += 1;
-
           AudioEngine.playBerry();
           vibrate([20, 30, 20]);
-          showToast('📋 План смены выполнен!', `Награда: +1 заряд «${toolNames[rewardKey]}»`, '#22C55E', '✅');
+
+          if (state.missionsDone % 2 === 0) {
+            const toolKeys = ['swap', 'press'];
+            const toolNames = { swap: 'Рохля', press: 'Пресс' };
+            const rewardKey = toolKeys[Math.floor(Math.random() * toolKeys.length)];
+            const res = grantToolCharge(rewardKey);
+            if (res.granted) {
+              showToast('📋 План смены выполнен!', `Награда: +1 заряд «${toolNames[rewardKey]}»`, '#22C55E', '✅');
+            } else {
+              showToast('📋 План смены выполнен!', `«${toolNames[rewardKey]}» на максимуме (3/3): +${res.bonusPoints} очков!`, '#FFB800', '✅');
+            }
+          } else {
+            state.score += 250;
+            if (state.score > state.best) state.best = state.score;
+            showToast('📋 План смены выполнен!', 'Награда: +250 бонусных очков!', '#22C55E', '✅');
+          }
+
+          checkBoardAchievements();
           state.mission = generateMission(m.type);
         }
       }
@@ -3612,8 +3712,6 @@
         document.getElementById('soundBtn').classList.toggle('muted', !sOn);
         document.getElementById('musicBtn').classList.toggle('muted', !mOn);
         document.getElementById('musicBtn').classList.toggle('music-on', mOn);
-
-        updateAchBadge();
       }
 
       /* ========================================================================
@@ -3766,9 +3864,8 @@
         AudioEngine.playBerry();
         vibrate([15, 25, 20]);
         ParticleFX.burst(r, c, 20, [info.color, '#FFFFFF', '#FFB800'], 4.5);
-        showToast(info.name, info.desc, info.color, info.icon);
+        let toastDesc = info.desc;
         const shortLabels = { blue: '×2 ОЧКИ!', green: '+1 ЗАРЯД!', pink: 'АПГРЕЙД!', yellow: 'ОЧИСТКА!' };
-        spawnFloatingScore(r, c, `${info.icon} ${shortLabels[berryType] || 'ЯГОДЫ!'}`, 'berry');
 
         achievements.berriesUsed[berryType] = true;
         saveAchievements();
@@ -3779,8 +3876,16 @@
         if (berryType === 'blue') {
           state.doubleScoreMoves += 5;
         } else if (berryType === 'green') {
-          state.tools.swap += 1;
-          state.tools.press += 1;
+          const rSwap = grantToolCharge('swap');
+          const rPress = grantToolCharge('press');
+          const extraPts = rSwap.bonusPoints + rPress.bonusPoints;
+          if (!rSwap.granted && !rPress.granted) {
+            toastDesc = `Инструменты на максимуме (3/3): +${extraPts} очков!`;
+          } else if (!rSwap.granted) {
+            toastDesc = `+1 «Пресс» и +${extraPts} очков («Рохля» 3/3)!`;
+          } else if (!rPress.granted) {
+            toastDesc = `+1 «Рохля» и +${extraPts} очков («Пресс» 3/3)!`;
+          }
         } else if (berryType === 'pink') {
           const small = state.tiles.filter(t => t.val <= 32);
           const pool = small.length > 0 ? small : state.tiles;
@@ -3797,6 +3902,9 @@
             state.tiles = state.tiles.filter(t => t.id !== rem.id);
           }
         }
+
+        showToast(info.name, toastDesc, info.color, info.icon);
+        spawnFloatingScore(r, c, `${info.icon} ${shortLabels[berryType] || 'ЯГОДЫ!'}`, 'berry');
       }
 
       /* ========================================================================
@@ -3821,7 +3929,10 @@
         if (summaryModal.classList.contains('open') ||
             achModal.classList.contains('open') ||
             berriesModal.classList.contains('open') ||
-            confirmModal.classList.contains('open')) return;
+            confirmModal.classList.contains('open') ||
+            rulesModal.classList.contains('open')) return;
+
+        hideSwipeHint();
 
         if (activeTool) cancelToolMode();
 
@@ -3851,6 +3962,7 @@
         let mergeCount = 0;
         let maxMergedVal = 0;
         let cage32Count = 0;
+        let tile64Count = 0;
         let hit64 = false;
         let hit128 = false;
         let hit512 = false;
@@ -3882,7 +3994,7 @@
               gainedScore += newVal;
               if (newVal > maxMergedVal) maxMergedVal = newVal;
               if (newVal === 32) cage32Count++;
-              if (newVal === 64) hit64 = true;
+              if (newVal === 64) { hit64 = true; tile64Count++; }
               if (newVal === 128) hit128 = true;
               if (newVal === 512) hit512 = true;
               if (newVal === 1024) hit1024 = true;
@@ -4029,7 +4141,7 @@
         checkBoardAchievements();
 
         // Обновление плана смены
-        updateMissionProgress({ mergeCount, cage32Count, hit64, gained: finalGain });
+        updateMissionProgress({ mergeCount, cage32Count, tile64Count, gained: finalGain });
 
         // Спавн новой плитки
         const spawned = spawnTile(true);
@@ -4174,7 +4286,7 @@
       }
 
       /* ========================================================================
-         13. ОКНО АЧИВОК 🏆 (РАНГИ, ПРОГРЕСС-БАРЫ, НАГРАДЫ) И «ИТОГИ СМЕНЫ»
+         13. ОКНО АЧИВОК 🏆 (РАНГИ, ПРОГРЕСС-БАРЫ) И «ИТОГИ СМЕНЫ»
          ======================================================================== */
       function getAchProgress(def) {
         if (!def.progressType) return null;
@@ -4193,23 +4305,6 @@
         }
         if (isUnl) cur = def.target;
         return { current: Math.min(cur, def.target), target: def.target };
-      }
-
-      function claimAchievementReward(id) {
-        const def = ACHIEVEMENTS_DEF.find(a => a.id === id);
-        if (!def || !achievements.unlocked[id] || achievements.claimed[id]) return;
-
-        achievements.claimed[id] = true;
-        state.tools[def.reward.tool] += def.reward.amount;
-        saveAchievements();
-        saveState();
-
-        AudioEngine.playBerry();
-        vibrate([20, 30, 20]);
-        showToast('🎁 Награда получена!', `${def.title}: ${def.reward.label}`, '#FFB800', '🎁');
-
-        updateHUD();
-        renderAchievementsModal();
       }
 
       function renderAchievementsModal() {
@@ -4240,11 +4335,9 @@
           const items = ACHIEVEMENTS_DEF.filter(d => d.tier === tier.key);
           for (const def of items) {
             const isUnl = !!achievements.unlocked[def.id];
-            const isClaimed = !!achievements.claimed[def.id];
-            const isClaimable = isUnl && !isClaimed;
 
             const card = document.createElement('div');
-            card.className = `ach-card ${isClaimed ? 'claimed' : (isClaimable ? 'claimable' : 'locked')}`;
+            card.className = `ach-card ${isUnl ? 'unlocked' : 'locked'}`;
 
             const icoHtml = def.sprite
               ? `<img src="${def.sprite}" alt="${def.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><span class="ach-ico-fb">${def.fallbackNum || def.icon}</span>`
@@ -4277,16 +4370,8 @@
               }
             }
 
-            const statusBadge = isClaimed
-              ? `<span class="ach-claimed-pill">Получено ✓</span>`
-              : '';
-
-            const rewardHint = !isUnl
-              ? `<div class="ach-reward-hint">Награда: ${def.reward.label}</div>`
-              : '';
-
-            const claimBtnHtml = isClaimable
-              ? `<button class="btn-claim" type="button" data-claim-id="${def.id}">🎁 Забрать: ${def.reward.label}</button>`
+            const statusBadge = isUnl
+              ? `<span class="ach-claimed-pill">Открыто ✓</span>`
               : '';
 
             card.innerHTML = `
@@ -4299,16 +4384,10 @@
                   </div>
                   <div class="item-desc">${def.desc}</div>
                   ${extraHtml}
-                  ${rewardHint}
                 </div>
               </div>
-              ${claimBtnHtml}
             `;
 
-            const claimBtn = card.querySelector('.btn-claim');
-            if (claimBtn) {
-              claimBtn.addEventListener('click', () => claimAchievementReward(def.id));
-            }
             list.appendChild(card);
           }
         }
@@ -4327,6 +4406,20 @@
       });
       achModal.addEventListener('click', (e) => {
         if (e.target === achModal) achModal.classList.remove('open');
+      });
+
+      document.getElementById('rulesBtn').addEventListener('click', () => {
+        AudioEngine.onFirstInteraction();
+        AudioEngine.playClick();
+        rulesModal.classList.add('open');
+      });
+
+      document.getElementById('closeRulesBtn').addEventListener('click', () => {
+        AudioEngine.playClick();
+        rulesModal.classList.remove('open');
+      });
+      rulesModal.addEventListener('click', (e) => {
+        if (e.target === rulesModal) rulesModal.classList.remove('open');
       });
 
       function openSummaryModal(isWin2048) {
@@ -4456,6 +4549,7 @@
         LynxUI.sayCategory('start', 2800);
         renderAllTiles(new Set([t1.id, t2.id]));
         updateHUD();
+        syncSwipeHint();
         saveState();
       }
 
@@ -4476,6 +4570,7 @@
           startNewShift();
         } else {
           LynxUI.sayCategory('start', 2800);
+          syncSwipeHint();
         }
       }
 
