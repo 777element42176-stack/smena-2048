@@ -1044,19 +1044,19 @@
         let userUnlocked = false;
 
         const CHORDS = [
-          [220.00, 261.63, 329.63, 392.00],
-          [174.61, 220.00, 261.63, 329.63],
-          [146.83, 220.00, 261.63, 349.23],
-          [164.81, 246.94, 293.66, 392.00]
+          [261.63, 329.63, 392.00],
+          [196.00, 246.94, 293.66],
+          [220.00, 261.63, 329.63],
+          [174.61, 220.00, 261.63]
         ];
-        const BASS_ROOTS = [110.00, 87.31, 73.42, 82.41];
+        const BASS_ROOTS = [130.81, 98.00, 110.00, 87.31];
         const MELODY_STEPS = [
-          392.00, 0, 0, 0, 329.63, 0, 293.66, 0,
-          0, 329.63, 0, 0, 261.63, 0, 0, 0,
-          329.63, 0, 0, 0, 293.66, 0, 261.63, 0,
-          246.94, 0, 0, 0, 220.00, 0, 0, 0
+          523.25, 0, 659.25, 587.33, 523.25, 0, 392.00, 0,
+          587.33, 0, 783.99, 659.25, 587.33, 0, 493.88, 0,
+          523.25, 0, 659.25, 523.25, 440.00, 0, 523.25, 0,
+          659.25, 587.33, 523.25, 440.00, 392.00, 0, 0, 0
         ];
-        const STEP_DUR = 60 / 76 / 2;
+        const STEP_DUR = 60 / 104 / 2;
 
         function ensureCtx() {
           if (!ctx) {
@@ -1086,7 +1086,7 @@
 
           const filter = ctx.createBiquadFilter();
           filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(420, t);
+          filter.frequency.setValueAtTime(1100, t);
           filter.connect(musicMaster);
 
           if (beatInBar === 0 || beatInBar === 5) {
@@ -1140,7 +1140,7 @@
           const now = c.currentTime;
           musicMaster.gain.cancelScheduledValues(now);
           musicMaster.gain.setValueAtTime(Math.max(0.0001, musicMaster.gain.value), now);
-          musicMaster.gain.linearRampToValueAtTime(0.045, now + 1.1);
+          musicMaster.gain.linearRampToValueAtTime(0.16, now + 1.1);
           nextStepTime = now + 0.08;
           musicTimer = setInterval(() => {
             if (!ctx || !musicPlaying) return;
@@ -1206,7 +1206,7 @@
               osc.type = 'sawtooth';
               osc.frequency.setValueAtTime(f, now);
               g.gain.setValueAtTime(0.001, now);
-              g.gain.linearRampToValueAtTime(idx === 2 ? 0.035 : 0.075, now + 0.05);
+              g.gain.linearRampToValueAtTime(idx === 2 ? 0.02 : 0.045, now + 0.05);
               g.gain.exponentialRampToValueAtTime(0.0008, now + 0.68);
               osc.connect(g); g.connect(flt);
               osc.start(now); osc.stop(now + 0.72);
@@ -1218,16 +1218,16 @@
           onFirstInteraction,
           isSoundEnabled: () => soundEnabled,
           isMusicEnabled: () => musicEnabled,
-          toggleSound: () => { soundEnabled = !soundEnabled; localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0'); if (soundEnabled) tone([740, 420], 'sine', 0.05, 0.08, 0.01); return soundEnabled; },
+          toggleSound: () => { soundEnabled = !soundEnabled; localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0'); if (soundEnabled) tone([740, 420], 'sine', 0.05, 0.045, 0.01); return soundEnabled; },
           toggleMusic: () => { musicEnabled = !musicEnabled; localStorage.setItem(MUSIC_KEY, musicEnabled ? '1' : '0'); userUnlocked = true; if (musicEnabled) startMusic(); else stopMusic(); return musicEnabled; },
-          playSwipe: () => tone([420, 260], 'triangle', 0.05, 0.05, 0.01),
-          playMerge: (v) => { const b = 260 * Math.pow(1.075, Math.min(10, Math.max(1, Math.round(Math.log2(v || 4))))); tone([b, b * 1.25, b * 1.5], 'triangle', 0.22, 0.08, 0.014); },
-          playCage32: () => tone([880, 1174.66, 1318.5], 'sine', 0.3, 0.11, 0.055),
+          playSwipe: () => tone([420, 260], 'triangle', 0.05, 0.03, 0.01),
+          playMerge: (v) => { const b = 260 * Math.pow(1.075, Math.min(10, Math.max(1, Math.round(Math.log2(v || 4))))); tone([b, b * 1.25, b * 1.5], 'triangle', 0.22, 0.045, 0.014); },
+          playCage32: () => tone([880, 1174.66, 1318.5], 'sine', 0.3, 0.06, 0.055),
           playTruckHorn,
-          playFanfare: () => tone([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.42, 0.12, 0.085),
-          playBerry: () => tone([659.25, 880, 1174.66], 'sine', 0.24, 0.11, 0.05),
-          playPress: () => tone([240, 120], 'sawtooth', 0.16, 0.12, 0),
-          playClick: () => tone([740, 420], 'sine', 0.05, 0.08, 0.01)
+          playFanfare: () => tone([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.42, 0.07, 0.085),
+          playBerry: () => tone([659.25, 880, 1174.66], 'sine', 0.24, 0.06, 0.05),
+          playPress: () => tone([240, 120], 'sawtooth', 0.16, 0.065, 0),
+          playClick: () => tone([740, 420], 'sine', 0.05, 0.045, 0.01)
         };
       })();
 
