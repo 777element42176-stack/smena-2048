@@ -601,45 +601,6 @@
       border-radius: 20px;
     }
 
-    .lynx-bubble::before {
-      content: "";
-      position: absolute;
-      top: -8px;
-      left: 54px;
-      width: 12px;
-      height: 12px;
-      background: #FFFFFF;
-      border-top: 2px solid var(--brand-gold);
-      border-left: 2px solid var(--brand-gold);
-      transform: rotate(45deg);
-    }
-
-    .lynx-bubble.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
-    }
-
-    /* Солидная металлическая 3D-рама тёмного графита */
-    .board-frame {
-      width: min(95vw, 436px, calc(100dvh - 304px));
-      max-width: 100%;
-      aspect-ratio: 1 / 1;
-      padding: 9px;
-      border-radius: 22px;
-      background:
-        linear-gradient(145deg, #3A4254 0%, #242A37 38%, #171B24 100%);
-      border: 2px solid rgba(255, 255, 255, 0.14);
-      border-top-color: rgba(255, 255, 255, 0.28);
-      box-shadow:
-        0 8px 0 #0A0C12,
-        0 20px 44px rgba(0, 0, 0, 0.78),
-        0 0 28px rgba(230, 0, 18, 0.14),
-        inset 0 2px 3px rgba(255, 255, 255, 0.2),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.65);
-      position: relative;
-      touch-action: none;
-    }
-
     /* Индустриальные металлические вставки-заклёпки по углам рамы */
     .frame-rivet {
       position: absolute;
@@ -1040,18 +1001,6 @@
     .berry-badge.green  { --berry-glow: rgba(74, 222, 128, 0.9); }
     .berry-badge.pink   { --berry-glow: rgba(244, 114, 182, 0.9); }
     .berry-badge.yellow { --berry-glow: rgba(250, 204, 21, 0.9); }
-
-    @keyframes berryGlow {
-      0%, 100% { transform: scale(1) rotate(-3deg); }
-      50%      { transform: scale(1.16) rotate(4deg); }
-    }
-
-    .berry-badge svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      overflow: visible;
-    }
 
     @keyframes berryGlow {
       0%, 100% { transform: scale(1) translateY(0); filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65)); }
