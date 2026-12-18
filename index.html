@@ -2143,6 +2143,180 @@
       }
     }
 
+    /* ==================== НОВОГОДНЕЕ ОФОРМЛЕНИЕ «РАСПАКОВКА ПРАЗДНИКА» ==================== */
+    .splash-top,
+    .splash-bottom,
+    .ny-showcase {
+      position: relative;
+      z-index: 2;
+    }
+
+    .ny-snow-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ny-flake {
+      position: absolute;
+      top: -12%;
+      left: var(--x, 50%);
+      font-size: var(--size, 14px);
+      color: var(--color, #FFFFFF);
+      opacity: var(--op, 0.75);
+      text-shadow: 0 0 8px currentColor;
+      will-change: transform;
+      animation: nySnowFall var(--dur, 9s) linear var(--delay, 0s) infinite;
+    }
+
+    @keyframes nySnowFall {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(var(--drift, 16px), 56dvh, 0) rotate(180deg);
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 16px) * -0.4), 116dvh, 0) rotate(360deg);
+      }
+    }
+
+    .ny-showcase {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 2px 0;
+      flex-shrink: 1;
+    }
+
+    .ny-showcase.ny-hidden {
+      display: none;
+    }
+
+    .ny-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(14, 58, 138, 0.92) 0%, rgba(230, 0, 18, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.55),
+        0 0 14px rgba(56, 189, 248, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+
+    .ny-carousel {
+      position: relative;
+      width: min(100%, 320px);
+      height: 122px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ny-ball {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.35s ease,
+        filter 0.35s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .ny-ball img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .ny-ball.pos-center {
+      width: 116px;
+      height: 116px;
+      z-index: 3;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 20px rgba(56, 189, 248, 0.55));
+      animation: nyBallFloat 3.4s ease-in-out infinite;
+    }
+
+    .ny-ball.pos-left {
+      width: 78px;
+      height: 78px;
+      z-index: 2;
+      opacity: 0.62;
+      transform: translate(calc(-50% - 92px), -48%) scale(0.9);
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+    }
+
+    .ny-ball.pos-right {
+      width: 78px;
+      height: 78px;
+      z-index: 2;
+      opacity: 0.62;
+      transform: translate(calc(-50% + 92px), -48%) scale(0.9);
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+    }
+
+    .ny-ball.shaking {
+      animation: nyBallShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) !important;
+    }
+
+    @keyframes nyBallFloat {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, calc(-50% - 6px)) scale(1.03);
+      }
+    }
+
+    @keyframes nyBallShake {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+      18%      { transform: translate(calc(-50% - 6px), -50%) rotate(-9deg) scale(1.06); }
+      36%      { transform: translate(calc(-50% + 6px), -50%) rotate(9deg) scale(1.06); }
+      54%      { transform: translate(calc(-50% - 4px), -50%) rotate(-6deg) scale(1.03); }
+      72%      { transform: translate(calc(-50% + 4px), -50%) rotate(5deg) scale(1.02); }
+      88%      { transform: translate(calc(-50% - 2px), -50%) rotate(-2deg) scale(1); }
+    }
+
+    .ny-hint {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #E0F2FE;
+      background: rgba(11, 22, 46, 0.68);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 999px;
+      padding: 3px 12px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
     /* Компактная адаптация для невысоких экранов */
     @media (max-height: 690px) {
       .app-shell { padding-top: 6px; padding-bottom: 8px; gap: 5px; }
@@ -2155,14 +2329,25 @@
       .tool-btn { padding: 7px 6px; }
       .tool-icon { width: 25px; height: 25px; }
       .tool-name { font-size: 11.5px; }
-      .splash-screen { padding-top: 16px; padding-bottom: 16px; }
-      .splash-bottom { gap: 8px; }
-      .splash-shift-card { padding: 10px 12px; }
-      .splash-lynx-badge { width: 50px; height: 50px; top: -18px; left: -6px; }
-      .splash-stats-row { padding-left: 38px; margin-bottom: 7px; }
-      .splash-chain-tile { width: 44px; height: 44px; }
-      .splash-start-btn { padding: 13px 20px; font-size: 15.5px; }
-      .splash-secondary-btn { padding: 8px 16px; font-size: 12px; }
+      .splash-screen { padding-top: 12px; padding-bottom: 12px; }
+      .splash-top { gap: 6px; }
+      .splash-logo-title { font-size: 32px; }
+      .splash-brand-pill { padding: 5px 14px; font-size: 11.5px; }
+      .ny-showcase { gap: 4px; }
+      .ny-badge { padding: 3px 10px; font-size: 9.5px; }
+      .ny-carousel { height: 86px; }
+      .ny-ball.pos-center { width: 82px; height: 82px; }
+      .ny-ball.pos-left { width: 54px; height: 54px; transform: translate(calc(-50% - 72px), -48%) scale(0.9); }
+      .ny-ball.pos-right { width: 54px; height: 54px; transform: translate(calc(-50% + 72px), -48%) scale(0.9); }
+      .ny-hint { font-size: 10px; padding: 2px 10px; }
+      .splash-bottom { gap: 6px; }
+      .splash-shift-card { margin-top: 8px; padding: 8px 10px; }
+      .splash-lynx-badge { width: 46px; height: 46px; top: -16px; left: -6px; }
+      .splash-stats-row { padding-left: 36px; margin-bottom: 6px; }
+      .splash-chain-tile { width: 40px; height: 40px; }
+      .splash-motto { font-size: 12px; }
+      .splash-start-btn { padding: 11px 18px; font-size: 14.5px; }
+      .splash-secondary-btn { padding: 7px 14px; font-size: 11.5px; }
     }
   </style>
 </head>
@@ -2174,6 +2359,9 @@
   <main class="app-shell">
     <!-- ==================== СТАРТОВЫЙ ЭКРАН (ААА-ЗАСТАВКА) ==================== -->
     <section class="splash-screen" id="splashScreen" aria-label="Стартовый экран игры">
+      <!-- Слой с падающими и вращающимися восьмиконечными звёздочками -->
+      <div class="ny-snow-layer" id="nySnowLayer" aria-hidden="true"></div>
+
       <div class="splash-top">
         <h1 class="splash-logo-title">
           <span class="splash-logo-main">СМЕНА</span>
@@ -2187,6 +2375,23 @@
           </svg>
           <span>МАГНИТ ЛОГИСТИКА</span>
         </div>
+      </div>
+
+      <!-- Интерактивная новогодняя витрина шаров «Распаковка праздника» -->
+      <div class="ny-showcase" id="nyShowcase">
+        <div class="ny-badge">✳ Распаковка праздника</div>
+        <div class="ny-carousel" id="nyCarousel">
+          <button class="ny-ball" type="button" data-idx="0" aria-label="Снежный шар: Козлик">
+            <img src="ball1.png" alt="Синий козлик в снежном шаре" draggable="false" />
+          </button>
+          <button class="ny-ball" type="button" data-idx="1" aria-label="Снежный шар: Ладья">
+            <img src="ball2.png" alt="Синяя шахматная ладья в снежном шаре" draggable="false" />
+          </button>
+          <button class="ny-ball" type="button" data-idx="2" aria-label="Снежный шар: Диско-снеговик">
+            <img src="ball3.png" alt="Зеркальный синий диско-снеговик в снежном шаре" draggable="false" />
+          </button>
+        </div>
+        <div class="ny-hint" id="nyHint">Тапни на шар — встряхни будни!</div>
       </div>
 
       <div class="splash-bottom">
@@ -4662,7 +4867,101 @@
         const hasSavedShift = !!(state && state.score > 0 && !state.gameOver);
         splashStartBtn.textContent = hasSavedShift ? 'ПРОДОЛЖИТЬ СМЕНУ' : 'НАЧАТЬ СМЕНУ';
         splashNewShiftBtn.style.display = hasSavedShift ? 'block' : 'none';
+
+        initNewYearSplash();
       };
+
+      /* ========================================================================
+         16. НОВОГОДНЯЯ ВИТРИНА ШАРОВ И СНЕЖНЫЙ ДЕКОР НА СТАРТОВОМ ЭКРАНЕ
+         ======================================================================== */
+      function initNewYearSplash() {
+        const snowLayer = document.getElementById('nySnowLayer');
+        const showcase = document.getElementById('nyShowcase');
+        const hintEl = document.getElementById('nyHint');
+        if (!snowLayer || !showcase) return;
+
+        // 1. Генерация 16 плавно падающих и вращающихся восьмиконечных звёздочек
+        const glyphs = ['✳', '✴', '✦'];
+        const flakeCount = 16;
+        snowLayer.innerHTML = '';
+        for (let i = 0; i < flakeCount; i++) {
+          const fl = document.createElement('span');
+          fl.className = 'ny-flake';
+          fl.textContent = glyphs[i % glyphs.length];
+          const isRed = i % 3 === 1;
+          fl.style.setProperty('--x', `${(4 + Math.random() * 92).toFixed(1)}%`);
+          fl.style.setProperty('--size', `${(10 + Math.random() * 12).toFixed(1)}px`);
+          fl.style.setProperty('--color', isRed ? '#E60012' : '#FFFFFF');
+          fl.style.setProperty('--op', isRed ? (0.45 + Math.random() * 0.35).toFixed(2) : (0.35 + Math.random() * 0.5).toFixed(2));
+          fl.style.setProperty('--dur', `${(7.5 + Math.random() * 6.5).toFixed(2)}s`);
+          fl.style.setProperty('--delay', `${(-Math.random() * 11).toFixed(2)}s`);
+          fl.style.setProperty('--drift', `${((Math.random() - 0.5) * 34).toFixed(1)}px`);
+          snowLayer.appendChild(fl);
+        }
+
+        // 2. Интерактивная карусель из 3 снежных шаров
+        const ballBtns = Array.from(showcase.querySelectorAll('.ny-ball'));
+        const ballHints = [
+          'Козлик удачи — пусть смена будет лёгкой!',
+          'Ход ладьёй — к рекорду на прямой!',
+          'Диско-снеговик — поймай ритм праздника!'
+        ];
+        const idleHint = 'Тапни на шар — встряхни будни!';
+        let activeIdx = Math.floor(Math.random() * ballBtns.length);
+        let failedCount = 0;
+        let shakeTimer = null;
+
+        function updateCarousel() {
+          const total = ballBtns.length;
+          ballBtns.forEach((btn, idx) => {
+            btn.classList.remove('pos-center', 'pos-left', 'pos-right');
+            if (idx === activeIdx) {
+              btn.classList.add('pos-center');
+            } else if (idx === (activeIdx + total - 1) % total) {
+              btn.classList.add('pos-left');
+            } else {
+              btn.classList.add('pos-right');
+            }
+          });
+        }
+
+        function triggerBallShake() {
+          const centerBtn = ballBtns[activeIdx];
+          if (!centerBtn) return;
+          centerBtn.classList.remove('shaking');
+          void centerBtn.offsetWidth;
+          centerBtn.classList.add('shaking');
+          clearTimeout(shakeTimer);
+          shakeTimer = setTimeout(() => centerBtn.classList.remove('shaking'), 500);
+        }
+
+        ballBtns.forEach((btn, idx) => {
+          const img = btn.querySelector('img');
+          if (img) {
+            img.onerror = () => {
+              failedCount++;
+              showcase.classList.add('ny-hidden');
+            };
+          }
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (failedCount > 0) return;
+            AudioEngine.onFirstInteraction();
+            AudioEngine.playBerry();
+            vibrate(18);
+            if (idx !== activeIdx) {
+              activeIdx = idx;
+              updateCarousel();
+            }
+            triggerBallShake();
+            if (hintEl) {
+              hintEl.textContent = ballHints[activeIdx] || idleHint;
+            }
+          });
+        });
+
+        updateCarousel();
+      }
     })();
   </script>
 </body>
