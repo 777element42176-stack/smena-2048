@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Смена 2048: Магнит Логистика</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#11151E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
     :root {
       --bg-outer: #090B10;
@@ -1084,7 +1089,7 @@
             const dur = beatInBar === 0 ? STEP_DUR * 4.4 : STEP_DUR * 2.6;
             const filter = ctx.createBiquadFilter();
             filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(980, t);
+            filter.frequency.setValueAtTime(650, t);
             filter.connect(musicMaster);
 
             chord.forEach((freq) => {
@@ -1119,7 +1124,7 @@
             osc.type = 'sine';
             osc.frequency.setValueAtTime(melFreq, t);
             g.gain.setValueAtTime(0.0001, t);
-            g.gain.linearRampToValueAtTime(0.036, t + 0.025);
+            g.gain.linearRampToValueAtTime(0.018, t + 0.025);
             g.gain.exponentialRampToValueAtTime(0.0008, t + STEP_DUR * 1.8);
             osc.connect(g); osc.connect(musicMaster);
             osc.start(t); osc.stop(t + STEP_DUR * 1.9);
@@ -1134,7 +1139,7 @@
           const now = c.currentTime;
           musicMaster.gain.cancelScheduledValues(now);
           musicMaster.gain.setValueAtTime(Math.max(0.0001, musicMaster.gain.value), now);
-          musicMaster.gain.linearRampToValueAtTime(0.28, now + 1.1);
+          musicMaster.gain.linearRampToValueAtTime(0.12, now + 1.1);
           nextStepTime = now + 0.08;
           musicTimer = setInterval(() => {
             if (!ctx || !musicPlaying) return;
