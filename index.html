@@ -1576,7 +1576,7 @@
         el.style.borderColor = color;
         el.innerHTML = `<div class="toast-icon" style="background:${color}25; border:1px solid ${color}">${icon}</div><div><div class="toast-title">${title}</div>${desc ? `<div class="toast-desc">${desc}</div>` : ''}</div>`;
         container.appendChild(el);
-        setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 250); }, 3000);
+        setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 250); }, 3500);
       }
 
       function spawnFloatingScore(r, c, text, variant = '') {
@@ -2263,21 +2263,65 @@
       splashNewShiftBtn.style.display = hasSavedShift ? 'block' : 'none';
       initNewYearSplash();
 
-      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
 
       const installAppBtn = document.getElementById('installAppBtn');
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const isTelegram =
+        /Telegram/i.test(ua) ||
+        Boolean(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.platform && window.Telegram.WebApp.platform !== 'unknown');
       let deferredPrompt = null;
 
-      window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; if (!isStandalone && installAppBtn) installAppBtn.style.display = 'block'; });
-      window.addEventListener('appinstalled', () => { deferredPrompt = null; if (installAppBtn) installAppBtn.style.display = 'none'; });
-      if (isIOS && !isStandalone && installAppBtn) installAppBtn.style.display = 'block';
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandalone && installAppBtn) installAppBtn.style.display = 'block';
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        if (installAppBtn) installAppBtn.style.display = 'none';
+      });
+
+      if ((isIOS || isTelegram) && !isStandalone && installAppBtn) {
+        installAppBtn.style.display = 'block';
+      }
 
       installAppBtn?.addEventListener('click', async () => {
         AudioEngine.playClick();
-        if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installAppBtn.style.display = 'none'; }
-        else if (isIOS) showToast('Установка на iPhone', 'Нажми «Поделиться» внизу экрана → «На экран Домой»', '#38BDF8', '📲');
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installAppBtn.style.display = 'none';
+        } else if (isTelegram) {
+          showToast(
+            'Установка из Telegram',
+            'Нажми на меню (⋮ или «Поделиться») → «Открыть в браузере», затем добавь на экран «Домой».',
+            '#38BDF8',
+            '📲'
+          );
+        } else if (isIOS) {
+          showToast(
+            'Установка на iPhone / iPad',
+            'Нажми «Поделиться» (квадрат со стрелкой) → «На экран Домой».',
+            '#38BDF8',
+            '📲'
+          );
+        } else {
+          showToast(
+            'Установка приложения',
+            'Открой меню браузера (⋮) и выбери «Установить приложение» или «На экран Домой».',
+            '#38BDF8',
+            '📲'
+          );
+        }
       });
     })();
   </script>
