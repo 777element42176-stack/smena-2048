@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Смена 2048: Магнит Логистика</title>
+  <title>Логистический ход: Магнит Логистика</title>
+  <meta property="og:title" content="Логистический ход: Магнит Логистика" />
+  <meta property="og:description" content="Объединяй грузы, используй технику склада и собери Золотой герб 2048 в игре «Логистический ход: Магнит Логистика»!" />
+  <meta name="twitter:title" content="Логистический ход: Магнит Логистика" />
+  <meta name="apple-mobile-web-app-title" content="Логистический ход" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#11151E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -566,7 +570,7 @@
     .splash-top, .splash-bottom, .ny-showcase { position: relative; z-index: 2; }
     .splash-top { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 
-    .splash-logo-title { font-size: clamp(34px, 10.5vw, 46px); font-weight: 900; letter-spacing: 0.04em; line-height: 1.02; text-transform: uppercase; display: inline-flex; align-items: baseline; gap: 8px; }
+    .splash-logo-title { font-size: clamp(23px, 6.6vw, 31px); font-weight: 900; letter-spacing: 0.04em; line-height: 1.02; text-transform: uppercase; display: inline-flex; align-items: baseline; gap: 8px; }
     .splash-logo-main { color: #FFFFFF; text-shadow: 0 2px 0 #CBD5E1, 0 4px 0 #64748B, 0 6px 0 #1E293B, 0 10px 24px rgba(0, 0, 0, 0.88); }
     .splash-logo-num { font-family: var(--font-mono); color: var(--brand-gold-light); text-shadow: 0 2px 0 var(--brand-gold), 0 4px 0 #B37700, 0 6px 0 #5C3A00, 0 0 22px rgba(255, 184, 0, 0.72), 0 10px 24px rgba(0, 0, 0, 0.9); }
 
@@ -661,8 +665,8 @@
 
       <div class="splash-top">
         <h1 class="splash-logo-title">
-          <span class="splash-logo-main">СМЕНА</span>
-          <span class="splash-logo-num">2048</span>
+          <span class="splash-logo-main">ЛОГИСТИЧЕСКИЙ</span>
+          <span class="splash-logo-num">ХОД</span>
         </h1>
         <div class="splash-brand-pill">
           <svg class="values-star" viewBox="0 0 100 100" width="20" height="20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2106,8 +2110,8 @@
       document.getElementById('continueBtn').addEventListener('click', () => { AudioEngine.playClick(); summaryModal.classList.remove('open'); LynxUI.sayCategory('combo', 2400); });
       document.getElementById('shareResultBtn').addEventListener('click', () => {
         AudioEngine.playClick(); vibrate(15);
-        const shareText = `📦 Смена 2048: Магнит Логистика\n🏆 Мой счёт: ${state.score.toLocaleString('ru-RU')} (Рекорд: ${state.best.toLocaleString('ru-RU')})\n🚛 Макс. груз: ${getMaxTileVal()}\nhttps://777element42176-stack.github.io/smena-2048/`;
-        if (navigator.share) navigator.share({ title: 'Смена 2048: Магнит Логистика', text: shareText }).catch(() => {});
+        const shareText = `📦 Логистический ход: Магнит Логистика\n🏆 Мой счёт: ${state.score.toLocaleString('ru-RU')} (Рекорд: ${state.best.toLocaleString('ru-RU')})\n🚛 Макс. груз: ${getMaxTileVal()}\nhttps://777element42176-stack.github.io/smena-2048/`;
+        if (navigator.share) navigator.share({ title: 'Логистический ход: Магнит Логистика', text: shareText }).catch(() => {});
         else if (navigator.clipboard) navigator.clipboard.writeText(shareText).then(() => showToast('📤 Скопировано!', 'Вставь результат в рабочий чат.', '#38BDF8', '✅')).catch(() => {});
       });
       document.getElementById('restartFromSummaryBtn').addEventListener('click', () => { AudioEngine.playClick(); summaryModal.classList.remove('open'); startNewShift(); });
