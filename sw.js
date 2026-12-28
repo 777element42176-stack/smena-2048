@@ -1,4 +1,4 @@
-const CACHE_NAME = 'logistic-move-v3';
+const CACHE_NAME = 'logistic-move-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -54,6 +54,12 @@ self.addEventListener('fetch', (e) => {
 
   const url = new URL(e.request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // Запросы к таблице лидеров Supabase всегда идут напрямую в сеть
+  if (url.hostname.endsWith('.supabase.co')) {
+    e.respondWith(fetch(e.request));
+    return;
+  }
 
   e.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
