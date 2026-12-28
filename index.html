@@ -455,7 +455,8 @@
     .tool-badge { position: absolute; top: -7px; right: -4px; z-index: 4; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: linear-gradient(180deg, #FF3344 0%, var(--brand-red) 100%); color: #FFFFFF; font-family: var(--font-mono); font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #161A23; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6); }
     .tool-badge.zero { background: #4B5563; color: #D1D5DB; }
 
-    .toast-container { position: fixed; bottom: max(92px, calc(env(safe-area-inset-bottom) + 86px)); left: 50%; transform: translateX(-50%); z-index: 200; width: min(92vw, 400px); display: flex; flex-direction: column-reverse; gap: 7px; pointer-events: none; }
+    .toast-container { position: fixed; bottom: max(92px, calc(env(safe-area-inset-bottom) + 86px)); left: 50%; transform: translateX(-50%); z-index: 220; width: min(92vw, 400px); display: flex; flex-direction: column-reverse; gap: 7px; pointer-events: none; }
+    .toast-container.at-top { bottom: auto; top: max(12px, calc(env(safe-area-inset-top) + 8px)); flex-direction: column; }
     .toast { background: linear-gradient(180deg, rgba(31, 37, 51, 0.98), rgba(18, 22, 31, 0.98)); border: 2px solid var(--brand-gold); border-radius: 14px; padding: 10px 13px; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45), 0 14px 28px rgba(0, 0, 0, 0.7); animation: toastIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
     .toast.out { animation: toastOut 0.24s ease-in forwards; }
     .toast-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; }
@@ -465,11 +466,15 @@
     @keyframes toastIn { from { opacity: 0; transform: translateY(14px) scale(0.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes toastOut { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(10px) scale(0.95); } }
 
-    .modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(6, 8, 13, 0.8); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 160; background: rgba(6, 8, 13, 0.8); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; animation: modalFadeIn 0.2s ease-out forwards; }
     @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-    .modal-card { width: 100%; max-width: 390px; max-height: 90dvh; overflow-y: auto; background: linear-gradient(180deg, #252C3D 0%, #161B26 100%); border: 2px solid rgba(255, 255, 255, 0.16); border-radius: 22px; box-shadow: 0 10px 0 #090C12, 0 24px 54px rgba(0, 0, 0, 0.85); text-align: center; }
+    .modal-card { width: 100%; max-width: 390px; max-height: 90dvh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(155, 166, 189, 0.35) transparent; background: linear-gradient(180deg, #252C3D 0%, #161B26 100%); border: 2px solid rgba(255, 255, 255, 0.16); border-radius: 22px; box-shadow: 0 10px 0 #090C12, 0 24px 54px rgba(0, 0, 0, 0.85); text-align: center; }
+    .modal-card::-webkit-scrollbar, .lb-list::-webkit-scrollbar { width: 5px; }
+    .modal-card::-webkit-scrollbar-track, .lb-list::-webkit-scrollbar-track { background: transparent; }
+    .modal-card::-webkit-scrollbar-thumb, .lb-list::-webkit-scrollbar-thumb { background: rgba(155, 166, 189, 0.32); border-radius: 999px; }
+    .modal-card::-webkit-scrollbar-thumb:hover, .lb-list::-webkit-scrollbar-thumb:hover { background: rgba(255, 184, 0, 0.55); }
     .modal-ribbon { background: linear-gradient(90deg, #B8000F 0%, var(--brand-red) 50%, #B8000F 100%); color: #FFFFFF; padding: 9px 16px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; border-bottom: 2px solid var(--brand-gold); }
     .modal-body { padding: 16px; }
     .summary-lynx { width: 82px; height: 82px; margin: 0 auto 10px; border-radius: 50%; border: 3px solid var(--brand-gold); background: radial-gradient(circle at 35% 28%, #414B62, #151923); overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55); }
@@ -700,11 +705,15 @@
     .lb-form-msg.err { color: #FCA5A5; }
     .lb-form-msg.ok { color: #86EFAC; }
 
-    .lb-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #0D1017; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 4px; margin-bottom: 10px; }
+    .lb-tabs { display: grid; grid-template-columns: 1fr 1fr auto; gap: 5px; background: #0D1017; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 4px; margin-bottom: 10px; }
     .lb-tab-btn { border: none; border-radius: 9px; padding: 8px 6px; background: transparent; color: var(--text-muted); font-family: var(--font-main); font-size: 12px; font-weight: 800; cursor: pointer; transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease; }
     .lb-tab-btn.active { background: linear-gradient(180deg, #FF2A3B 0%, var(--brand-red) 100%); color: #FFFFFF; box-shadow: 0 2px 8px rgba(230, 0, 18, 0.4); }
+    .lb-refresh-btn { border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 9px; width: 34px; background: #161B26; color: #E2E8F0; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.12s ease, border-color 0.18s ease; }
+    .lb-refresh-btn:active { transform: scale(0.92); border-color: var(--brand-gold); }
 
-    .lb-list { max-height: 270px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; text-align: left; padding-right: 2px; }
+    .lb-list { max-height: 270px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(155, 166, 189, 0.35) transparent; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; text-align: left; padding-right: 2px; }
+    .lb-my-pos { display: none; margin-bottom: 10px; text-align: left; }
+    .lb-my-pos.visible { display: block; }
     .lb-row { display: flex; align-items: center; gap: 9px; background: #11151F; border: 1.5px solid rgba(255, 255, 255, 0.09); border-radius: 11px; padding: 8px 10px; }
     .lb-row.is-me { border-color: var(--brand-gold); background: linear-gradient(135deg, rgba(255, 184, 0, 0.18), rgba(17, 21, 31, 0.96)); box-shadow: 0 0 12px rgba(255, 184, 0, 0.22); }
     .lb-rank { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: var(--font-mono); font-size: 12px; font-weight: 900; color: #CBD5E1; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
@@ -796,7 +805,7 @@
             </button>
           </div>
 
-          <button class="splash-profile-pill empty" id="splashProfileBtn" type="button">👤 Указать имя и город для ТОПа</button>
+          <button class="splash-profile-pill empty" id="splashProfileBtn" type="button">🪪 Указать имя и город для ТОПа</button>
 
           <div class="splash-chain-label">Путь груза до рекорда</div>
           <div class="splash-chain">
@@ -1099,11 +1108,13 @@
         <div class="lb-tabs" role="tablist">
           <button class="lb-tab-btn active" id="lbTabPlayers" type="button" role="tab" aria-selected="true">Личный ТОП-30</button>
           <button class="lb-tab-btn" id="lbTabCities" type="button" role="tab" aria-selected="false">Битва городов</button>
+          <button class="lb-refresh-btn" id="lbRefreshBtn" type="button" aria-label="Обновить рейтинг" title="Обновить рейтинг">🔄</button>
         </div>
 
         <div class="lb-list" id="lbList">
           <div class="lb-state-msg">Загрузка рейтинга…</div>
         </div>
+        <div class="lb-my-pos" id="lbMyPos"></div>
 
         <button class="btn-secondary" id="closeLbBtn" type="button">Закрыть</button>
       </div>
@@ -1740,6 +1751,7 @@
 
       function showToast(title, desc, color = '#FFB800', icon = '★') {
         const container = document.getElementById('toastContainer');
+        container.classList.toggle('at-top', hasOpenModal());
         const el = document.createElement('div');
         el.className = 'toast';
         el.style.borderColor = color;
@@ -2342,10 +2354,10 @@
         if (!splashProfileBtn || !profile) return;
         if (profile.name && profile.city) {
           splashProfileBtn.classList.remove('empty');
-          splashProfileBtn.textContent = `👤 ${profile.name} · ${profile.city} ✎`;
+          splashProfileBtn.textContent = `🪪 ${profile.name} · ${profile.city} ✎`;
         } else {
           splashProfileBtn.classList.add('empty');
-          splashProfileBtn.textContent = '👤 Указать имя и город для ТОПа';
+          splashProfileBtn.textContent = '🪪 Указать имя и город для ТОПа';
         }
       }
 
@@ -2468,7 +2480,8 @@
             {
               method: 'POST',
               headers: sbHeaders({ Prefer: 'resolution=merge-duplicates' }),
-              body: JSON.stringify(payload)
+              body: JSON.stringify(payload),
+              keepalive: true
             }
           );
           if (!postRes.ok) return { status: 'offline' };
@@ -2476,6 +2489,28 @@
           lbProfile.syncedBest = bestScore;
           saveLeaderboardProfile(lbProfile);
           return { status: 'synced', score: bestScore };
+        } catch (_) {
+          return { status: 'offline' };
+        }
+      }
+
+      async function updateProfileOnSupabase() {
+        if (!isSupabaseConfigured() || navigator.onLine === false) return { status: 'offline' };
+        if (!lbProfile.name || !lbProfile.city) return { status: 'incomplete' };
+        try {
+          const res = await fetch(
+            sbUrl(`/rest/v1/leaderboard?player_id=eq.${encodeURIComponent(lbProfile.playerId)}`),
+            {
+              method: 'PATCH',
+              headers: sbHeaders({ Prefer: 'return=minimal' }),
+              body: JSON.stringify({
+                player_name: lbProfile.name,
+                city: normalizeCity(lbProfile.city),
+                updated_at: new Date().toISOString()
+              })
+            }
+          );
+          return res.ok ? { status: 'updated' } : { status: 'offline' };
         } catch (_) {
           return { status: 'offline' };
         }
@@ -2490,6 +2525,7 @@
       const lbTabPlayers = document.getElementById('lbTabPlayers');
       const lbTabCities = document.getElementById('lbTabCities');
       const lbList = document.getElementById('lbList');
+      const lbMyPos = document.getElementById('lbMyPos');
       const lbRankCache = { playerRank: null, cityRank: null, updatedAt: 0 };
 
       function getCargoLabel(val) {
@@ -2579,10 +2615,12 @@
         if (!isSupabaseConfigured() || navigator.onLine === false) {
           setLbOfflineState(true);
           lbList.innerHTML = `<div class="lb-state-msg">${OFFLINE_TEXT}</div>`;
+          lbMyPos.classList.remove('visible');
           return;
         }
 
         setLbOfflineState(false);
+        lbMyPos.classList.remove('visible');
         lbList.innerHTML = '<div class="lb-state-msg">Загрузка рейтинга…</div>';
 
         try {
@@ -2593,9 +2631,10 @@
             );
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const rows = await res.json();
+            let inTop30 = false;
             if (Array.isArray(rows)) {
               const pIdx = rows.findIndex((r) => r.player_id === lbProfile.playerId);
-              if (pIdx >= 0) { lbRankCache.playerRank = pIdx + 1; lbRankCache.updatedAt = Date.now(); }
+              if (pIdx >= 0) { inTop30 = true; lbRankCache.playerRank = pIdx + 1; lbRankCache.updatedAt = Date.now(); }
             }
             if (!Array.isArray(rows) || rows.length === 0) {
               lbList.innerHTML = '<div class="lb-state-msg">Пока нет рекордов — стань первым!</div>';
@@ -2611,6 +2650,19 @@
               const scoreFmt = (Number(row.score) || 0).toLocaleString('ru-RU');
               return `<div class="lb-row${isMe ? ' is-me' : ''}"><div class="lb-rank${rankCls}">${rank}</div><div class="lb-main"><div class="lb-name">${nameSafe}${cityHtml}</div></div><div class="lb-score">${scoreFmt}</div></div>`;
             }).join('');
+
+            if (!inTop30 && lbProfile.name && lbProfile.city && getCurrentBestScore() > 0) {
+              refreshShareRanks(2000).then(() => {
+                if (currentLbTab !== 'players' || !leaderboardModal.classList.contains('open')) return;
+                if (lbRankCache.playerRank && lbRankCache.playerRank > 30) {
+                  const citySafe = escapeHtml(normalizeCity(lbProfile.city));
+                  const nameSafe = escapeHtml(lbProfile.name);
+                  const bestFmt = Math.max(getCurrentBestScore(), lbProfile.syncedBest || 0).toLocaleString('ru-RU');
+                  lbMyPos.innerHTML = `<div class="lb-row is-me"><div class="lb-rank">#${lbRankCache.playerRank}</div><div class="lb-main"><div class="lb-name">${nameSafe} <span class="lb-city-inline">(${citySafe})</span></div><div class="lb-sub">Твоя позиция в рейтинге</div></div><div class="lb-score">${bestFmt}</div></div>`;
+                  lbMyPos.classList.add('visible');
+                }
+              });
+            }
           } else {
             const res = await fetch(
               sbUrl('/rest/v1/leaderboard?select=city,score&order=score.desc&limit=500'),
@@ -2659,6 +2711,7 @@
 
       lbTabPlayers.addEventListener('click', () => { AudioEngine.playClick(); loadLeaderboardTab('players'); });
       lbTabCities.addEventListener('click', () => { AudioEngine.playClick(); loadLeaderboardTab('cities'); });
+      document.getElementById('lbRefreshBtn').addEventListener('click', () => { AudioEngine.playClick(); loadLeaderboardTab(currentLbTab); });
 
       document.getElementById('lbSaveProfileBtn').addEventListener('click', async () => {
         AudioEngine.playClick();
@@ -2667,6 +2720,7 @@
           setLbProfileMessage(check.error, 'err');
           return;
         }
+        const changed = lbProfile.name !== check.name || lbProfile.city !== check.city;
         lbProfile.name = check.name;
         lbProfile.city = check.city;
         lbNameInput.value = check.name;
@@ -2681,7 +2735,8 @@
             setLbProfileMessage('Профиль и рекорд сохранены!', 'ok');
             loadLeaderboardTab(currentLbTab);
           } else if (res.status === 'server_higher') {
-            setLbProfileMessage('Профиль сохранён (на сервере рекорд выше).', 'ok');
+            if (changed) await updateProfileOnSupabase();
+            setLbProfileMessage('Профиль обновлён в рейтинге!', 'ok');
             loadLeaderboardTab(currentLbTab);
           } else if (res.status === 'offline') {
             setLbOfflineState(true);
@@ -2689,9 +2744,25 @@
           } else {
             setLbProfileMessage('Профиль сохранён.', 'ok');
           }
+        } else if (changed && (lbProfile.syncedBest || 0) > 0) {
+          setLbProfileMessage('Обновляем профиль…');
+          const upd = await updateProfileOnSupabase();
+          if (upd.status === 'updated') {
+            setLbProfileMessage('Имя и город обновлены в ТОПе!', 'ok');
+            loadLeaderboardTab(currentLbTab);
+          } else {
+            setLbOfflineState(true);
+            setLbProfileMessage(OFFLINE_TEXT);
+          }
         } else {
           setLbProfileMessage('Профиль сохранён.', 'ok');
         }
+      });
+
+      [lbNameInput, lbCityInput].forEach((inp) => {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); document.getElementById('lbSaveProfileBtn').click(); }
+        });
       });
 
       const summaryLbBox = document.getElementById('summaryLbBox');
@@ -2738,6 +2809,7 @@
           passMsg.className = 'lb-form-msg err';
           return;
         }
+        const changed = lbProfile.name !== check.name || lbProfile.city !== check.city;
         lbProfile.name = check.name;
         lbProfile.city = check.city;
         saveLeaderboardProfile(lbProfile);
@@ -2745,6 +2817,8 @@
         const bestScore = getCurrentBestScore();
         if (bestScore > (lbProfile.syncedBest || 0)) {
           syncRecordToSupabase(bestScore);
+        } else if (changed && (lbProfile.syncedBest || 0) > 0) {
+          updateProfileOnSupabase();
         }
 
         passModal.classList.remove('open');
@@ -2863,7 +2937,15 @@
         }
       });
 
+      [sumLbName, sumLbCity].forEach((inp) => {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); document.getElementById('sumLbSubmitBtn').click(); }
+        });
+      });
+
       function openSummaryModal(isWin2048) {
+        const toastBox = document.getElementById('toastContainer');
+        if (toastBox) toastBox.innerHTML = '';
         const sumLynx = document.getElementById('summaryLynx');
         const mood = isWin2048 ? 'happy' : 'normal';
         sumLynx.innerHTML = `<img src="lynx_${mood}.png" alt="Рысь" />`;
