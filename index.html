@@ -6,6 +6,11 @@
   <title>Логистический ход: Магнит Логистика</title>
   <meta property="og:title" content="Логистический ход: Магнит Логистика" />
   <meta property="og:description" content="Объединяй грузы, используй технику склада и собери Золотой герб 2048 в игре «Логистический ход: Магнит Логистика»!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://777element42176-stack.github.io/smena-2048/" />
+  <meta property="og:image" content="https://777element42176-stack.github.io/smena-2048/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://777element42176-stack.github.io/smena-2048/icon-512.png" />
   <meta name="twitter:title" content="Логистический ход: Магнит Логистика" />
   <meta name="apple-mobile-web-app-title" content="Логистический ход" />
   <link rel="manifest" href="manifest.json" />
@@ -2480,7 +2485,7 @@
           return { status: 'incomplete' };
         }
         const bestScore = Math.max(Number(forceScore) || 0, getCurrentBestScore());
-        if (bestScore > 250000 || bestScore < 0) {
+        if (bestScore > 1000000 || bestScore < 0) {
           return { status: 'invalid' };
         }
         if (bestScore <= 0 || bestScore <= (lbProfile.syncedBest || 0)) {
