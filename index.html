@@ -2292,9 +2292,23 @@
         return String(raw || '').trim().replace(/\s+/g, ' ').slice(0, 15).trim();
       }
 
+      function toCyrillicLookalikes(str) {
+        const map = {
+          a: 'а', b: 'в', c: 'с', e: 'е', h: 'н', k: 'к',
+          m: 'м', o: 'о', p: 'р', t: 'т', x: 'х', y: 'у'
+        };
+        return String(str || '')
+          .toLowerCase()
+          .replace(/ё/g, 'е')
+          .replace(/[abcehkmoptxy]/g, (ch) => map[ch] || ch);
+      }
+
       function normalizeCity(raw) {
         let s = String(raw || '').trim().replace(/\s+/g, ' ');
         s = s.replace(/^(?:г\.\s*|г\s+|рц\.?\s+)/i, '').trim();
+        if (/[а-яё]/i.test(s)) {
+          s = toCyrillicLookalikes(s);
+        }
         s = s.slice(0, 20).trim();
         if (!s) return '';
         return s
@@ -2309,7 +2323,24 @@
           /(?:^|[^а-яa-z0-9])(хуй|хуя|хуе|хуи|хую|пизд|бляд|блят|бля(?:$|[^а-яa-z0-9])|ебан|ебат|ебл|ебуч|ебну|заеб|наеб|поеб|уеб|выеб|сука|суки|суку|суке|сукой|сучк|мудак|мудил|гандон|гондон|пидор|пидар|шлюх|нахер|похер|херн)/i,
           /(?:^|[^а-яa-z0-9])(fuck|shit|bitch|dick|cock|cunt|asshole|whore|slut)(?:$|[^а-яa-z0-9])/i
         ];
-        return patterns.some((re) => re.test(s));
+        if (patterns.some((re) => re.test(s))) return true;
+
+        const ruCompact = toCyrillicLookalikes(s)
+          .replace(/0/g, 'о')
+          .replace(/3/g, 'з')
+          .replace(/4/g, 'а')
+          .replace(/6/g, 'б')
+          .replace(/[^а-я]/g, '');
+
+        const enCompact = s.replace(/[^a-z]/g, '');
+
+        if (ruCompact && /(хуй|хуя|хуе|хуи|хую|пизд|бляд|блят|^бля$|ебан|ебат|ебл|ебуч|ебну|заеб|наеб|поеб|уеб|выеб|сука|суки|суку|суке|сукой|сучк|мудак|мудил|гандон|гондон|пидор|пидар|шлюх|нахер|похер|херн)/i.test(ruCompact)) {
+          return true;
+        }
+        if (enCompact && /(fuck|shit|bitch|dick|cock|cunt|asshole|whore|slut)/i.test(enCompact)) {
+          return true;
+        }
+        return false;
       }
 
       function loadLeaderboardProfile() {
@@ -2449,6 +2480,9 @@
           return { status: 'incomplete' };
         }
         const bestScore = Math.max(Number(forceScore) || 0, getCurrentBestScore());
+        if (bestScore > 250000 || bestScore < 0) {
+          return { status: 'invalid' };
+        }
         if (bestScore <= 0 || bestScore <= (lbProfile.syncedBest || 0)) {
           return { status: 'up_to_date', score: lbProfile.syncedBest };
         }
