@@ -1,4 +1,4 @@
-const CACHE_NAME = 'logistic-move-v4';
+const CACHE_NAME = 'logistic-move-v5';
 const ASSETS = [
   './',
   './index.html',
